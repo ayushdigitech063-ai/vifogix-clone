@@ -58,14 +58,14 @@ const HeroSearch = ({ variant = "light" }) => {
 
   return (
     <section
-      className={`relative flex min-h-[580px] items-center overflow-hidden border-b border-border ${
+      className={`relative flex min-h-[520px] sm:min-h-[580px] items-center overflow-hidden border-b border-border ${
         isVideo ? "bg-navy-900" : "bg-surface"
       }`}
     >
       {isVideo ? <VideoBackground /> : <HeroBackground />}
 
-      <div className="relative z-10 mx-auto w-full max-w-7xl px-4 py-14 md:py-20 lg:py-24">
-        <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-8">
+      <div className="relative z-10 mx-auto w-full max-w-7xl px-4 py-10 sm:py-14 md:py-20 lg:py-24">
+        <div className="grid items-center gap-8 sm:gap-12 lg:grid-cols-12 lg:gap-8">
           {/* Left Column: Heading, Search & Data Partners */}
           <div className="text-center lg:col-span-7 lg:text-left">
             <BannerHeading
@@ -92,27 +92,29 @@ const HeroSearch = ({ variant = "light" }) => {
 
             <form
               onSubmit={handleSubmit}
-              className="mt-8 flex max-w-2xl items-center gap-2 rounded-xl border border-border bg-surface p-2 shadow-sm focus-within:border-primary-light mx-auto lg:mx-0"
+              className="mt-6 sm:mt-8 flex flex-col sm:flex-row max-w-2xl sm:items-center gap-2 rounded-xl border border-border bg-surface p-2 shadow-sm focus-within:border-primary-light mx-auto lg:mx-0"
             >
-              <Search className="ml-2 h-5 w-5 shrink-0 text-muted" />
-              <input
-                type="text"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="AI Search: try 'tech blogs with DR 50+'"
-                className="w-full bg-transparent px-2 py-2 text-fg outline-none placeholder:text-muted"
-                aria-label="Search marketplace"
-              />
+              <div className="flex flex-1 items-center gap-2 min-w-0">
+                <Search className="ml-2 h-5 w-5 shrink-0 text-muted" />
+                <input
+                  type="text"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder="AI Search: try 'tech blogs with DR 50+'"
+                  className="w-full min-w-0 bg-transparent px-2 py-2 text-sm sm:text-base text-fg outline-none placeholder:text-muted"
+                  aria-label="Search marketplace"
+                />
+              </div>
               <button
                 type="submit"
-                className="rounded-lg bg-accent-yellow px-5 py-2 text-sm font-semibold text-navy-900 hover:bg-accent-yellow/90"
+                className="w-full sm:w-auto shrink-0 rounded-lg bg-accent-yellow px-5 py-2.5 sm:py-2 text-sm font-semibold text-navy-900 hover:bg-accent-yellow/90"
               >
                 Search
               </button>
             </form>
 
             <div
-              className="mt-8 flex flex-wrap justify-center gap-3 lg:justify-start"
+              className="mt-6 sm:mt-8 flex flex-wrap justify-center gap-3 lg:justify-start"
               aria-label="Marketplace categories"
             >
               <DataPartner tone={isVideo ? "light" : "dark"} />
@@ -120,7 +122,7 @@ const HeroSearch = ({ variant = "light" }) => {
           </div>
 
           {/* Right Column: Animated Circle StatsBar */}
-          <div className="flex items-center justify-center lg:col-span-5">
+          <div className="flex w-full items-center justify-center lg:col-span-5">
             <StatsBar />
           </div>
         </div>

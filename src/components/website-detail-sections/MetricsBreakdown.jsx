@@ -82,7 +82,7 @@ const MetricsBreakdown = ({ site }) => {
         {items.map((it) => (
           <div
             key={it.label}
-            className="flex items-center justify-between rounded-xl border border-border bg-gray-50/50 p-3.5"
+            className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-gray-50/50 p-3.5"
           >
             <div className="flex items-center gap-2.5 text-xs font-medium text-gray-500">
               <span className="text-primary">{it.icon}</span>

@@ -34,7 +34,7 @@ const DetailHero = ({ site }) => {
   };
 
   return (
-    <section className="relative overflow-hidden bg-gradient-to-r from-navy-800 via-navy-900 to-navy-950 pt-10 pb-20 text-white md:pt-14 md:pb-24">
+    <section className="relative overflow-hidden bg-gradient-to-r from-navy-800 via-navy-900 to-navy-950 py-8 text-white sm:pt-10 sm:pb-20 md:pt-14 md:pb-24">
       {/* Subtle dot grid */}
       {/* <div
         aria-hidden="true"
@@ -77,24 +77,24 @@ const DetailHero = ({ site }) => {
         {/* Hero main row */}
         <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
           {/* Left info */}
-          <div className="flex items-start gap-4 md:items-center md:gap-5">
-            {/* Favicon tile (64px) with first-letter fallback */}
-            <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border border-white/20 bg-white p-2 shadow-lg">
+          <div className="flex items-start gap-3.5 sm:gap-4 md:items-center md:gap-5">
+            {/* Favicon tile with first-letter fallback */}
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-white/20 bg-white p-2 shadow-lg sm:h-16 sm:w-16 sm:rounded-2xl">
               {!imgFailed ? (
                 <img
                   src={`https://www.google.com/s2/favicons?domain=${domain}&sz=128`}
                   alt={`${domain} icon`}
-                  className="h-10 w-10 object-contain"
+                  className="h-8 w-8 object-contain sm:h-10 sm:w-10"
                   onError={() => setImgFailed(true)}
                 />
               ) : (
-                <span className="text-2xl font-black text-primary">{firstLetter}</span>
+                <span className="text-xl font-black text-primary sm:text-2xl">{firstLetter}</span>
               )}
             </div>
 
-            <div className="min-w-0">
+            <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
-                <h1 className="truncate text-2xl font-bold tracking-tight text-white sm:text-3xl md:text-4xl">
+                <h1 className="break-all text-xl font-bold tracking-tight text-white sm:break-normal sm:text-3xl md:text-4xl">
                   {domain}
                 </h1>
                 {site.country && (

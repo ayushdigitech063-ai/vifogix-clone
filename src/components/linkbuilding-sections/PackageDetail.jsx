@@ -492,28 +492,28 @@ const PackageDetail = () => {
   }
 
   return (
-    <main className="bg-cream py-8 md:py-12 font-sans">
-      <div className="mx-auto max-w-6xl px-4 space-y-6">
+    <main className="overflow-x-hidden bg-cream py-6 font-sans sm:py-8 md:py-12">
+      <div className="mx-auto max-w-6xl space-y-5 px-4 sm:space-y-6">
         {/* Breadcrumb */}
-        <nav className="flex items-center gap-1.5 text-xs text-muted">
-          <Link to="/" className="inline-flex items-center gap-1 hover:text-fg">
+        <nav className="flex items-center gap-1.5 text-xs text-muted min-w-0">
+          <Link to="/" className="inline-flex shrink-0 items-center gap-1 hover:text-fg">
             <Home className="h-3.5 w-3.5" />
           </Link>
-          <ChevronRight className="h-3.5 w-3.5" />
-          <Link to="/link-building-services" className="hover:text-fg">
+          <ChevronRight className="h-3.5 w-3.5 shrink-0" />
+          <Link to="/link-building-services" className="shrink-0 hover:text-fg">
             Packages
           </Link>
-          <ChevronRight className="h-3.5 w-3.5" />
-          <span className="font-semibold text-fg truncate">{pkg.name}</span>
+          <ChevronRight className="h-3.5 w-3.5 shrink-0" />
+          <span className="truncate font-semibold text-fg">{pkg.name}</span>
         </nav>
 
         {/* Top Hero Card */}
-        <section className="rounded-2xl border border-border bg-white p-6 shadow-xs">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+        <section className="rounded-2xl border border-border bg-white p-4 shadow-xs sm:p-6">
+          <div className="grid grid-cols-1 items-center gap-5 sm:gap-6 lg:grid-cols-12">
             {/* Visual Banner */}
             <div className="lg:col-span-5">
-              <div className="relative overflow-hidden rounded-xl border border-border bg-gradient-to-br from-navy-900 via-navy-900 to-primary p-6 text-white min-h-[190px] flex flex-col justify-between">
-                <div className="flex items-center justify-between gap-2">
+              <div className="relative flex min-h-[150px] flex-col justify-between overflow-hidden rounded-xl border border-border bg-gradient-to-br from-navy-900 via-navy-900 to-primary p-4 text-white sm:min-h-[190px] sm:p-6">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   {pkg.isVerified !== false && (
                     <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/20 border border-emerald-400/30 px-3 py-1 text-[11px] font-semibold text-emerald-200">
                       <ShieldCheck className="h-3.5 w-3.5" />
@@ -527,19 +527,19 @@ const PackageDetail = () => {
                   )}
                 </div>
 
-                <div className="mt-6">
+                <div className="mt-5 sm:mt-6">
                   <p className="text-[11px] uppercase tracking-widest text-white/70 font-semibold">
                     {pkg.creatorRole?.replace("_", " ") || "Link Building Package"}
                   </p>
-                  <h2 className="mt-1 text-xl font-extrabold leading-snug">{pkg.name}</h2>
+                  <h2 className="mt-1 text-lg font-extrabold leading-snug sm:text-xl">{pkg.name}</h2>
                 </div>
               </div>
             </div>
 
             {/* Package Info & Key Stats */}
-            <div className="lg:col-span-7 space-y-4">
+            <div className="min-w-0 space-y-4 lg:col-span-7">
               <div>
-                <h1 className="text-2xl sm:text-3xl font-extrabold text-fg tracking-tight">
+                <h1 className="break-words text-xl font-extrabold tracking-tight text-fg sm:text-3xl">
                   {pkg.name}
                 </h1>
                 {pkg.tagline && (
@@ -589,8 +589,8 @@ const PackageDetail = () => {
         </section>
 
         {/* Overview & Base Price Row */}
-        <section className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <div className="lg:col-span-8 rounded-2xl border border-border bg-white p-6 shadow-xs space-y-4">
+        <section className="grid grid-cols-1 gap-5 sm:gap-6 lg:grid-cols-12">
+          <div className="space-y-4 rounded-2xl border border-border bg-white p-4 shadow-xs sm:p-6 lg:col-span-8">
             <div className="flex items-center gap-2 border-b border-border pb-3">
               <FileText className="h-4 w-4 text-amber-600" />
               <h2 className="text-base font-bold text-fg">Package Overview</h2>
@@ -618,7 +618,7 @@ const PackageDetail = () => {
             </ul>
           </div>
 
-          <div className="lg:col-span-4 rounded-2xl border border-amber-200 bg-amber-50/60 p-6 shadow-xs flex flex-col justify-center">
+          <div className="flex flex-col justify-center rounded-2xl border border-amber-200 bg-amber-50/60 p-4 shadow-xs sm:p-6 lg:col-span-4">
             <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-fg">
               <Tag className="h-4 w-4 text-amber-600" />
               <span>Base Price</span>
@@ -640,9 +640,9 @@ const PackageDetail = () => {
         </section>
 
         {/* Monthly SEO Activities & Selected Add-ons */}
-        <section className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <section className="grid grid-cols-1 gap-5 sm:gap-6 lg:grid-cols-12">
           {/* Activities Table */}
-          <div className="lg:col-span-7 rounded-2xl border border-border bg-white p-6 shadow-xs space-y-4">
+          <div className="min-w-0 space-y-4 rounded-2xl border border-border bg-white p-4 shadow-xs sm:p-6 lg:col-span-7">
             <div className="flex items-center gap-2 border-b border-border pb-3">
               <TrendingUp className="h-4 w-4 text-amber-600" />
               <h2 className="text-base font-bold text-fg">
@@ -656,7 +656,8 @@ const PackageDetail = () => {
               </p>
             ) : (
               <div className="overflow-hidden rounded-xl border border-border">
-                <table className="w-full text-left text-xs sm:text-sm">
+                <div className="overflow-x-auto">
+                <table className="w-full min-w-[460px] text-left text-xs sm:text-sm">
                   <thead className="bg-cream/70 text-[11px] font-bold uppercase tracking-wider text-muted border-b border-border">
                     <tr>
                       <th className="py-3 px-3">Sr.</th>
@@ -732,6 +733,7 @@ const PackageDetail = () => {
                     })}
                   </tbody>
                 </table>
+                </div>
 
                 <div className="flex flex-wrap items-center justify-between gap-2 bg-amber-50/70 border-t border-border px-4 py-2.5 text-xs font-bold text-fg">
                   <span>Total Monthly Links: {totalMonthlyLinks}</span>
@@ -747,7 +749,7 @@ const PackageDetail = () => {
           </div>
 
           {/* Selected Add-ons Panel (only shows activities the user added) */}
-          <div className="lg:col-span-5 rounded-2xl border border-border bg-white p-6 shadow-xs space-y-4">
+          <div className="min-w-0 space-y-4 rounded-2xl border border-border bg-white p-4 shadow-xs sm:p-6 lg:col-span-5">
             <div className="flex items-center justify-between border-b border-border pb-3">
               <div className="flex items-center gap-2">
                 <Puzzle className="h-4 w-4 text-amber-600" />
@@ -843,11 +845,11 @@ const PackageDetail = () => {
                 )}
               </div>
 
-              <div className="flex flex-wrap items-center gap-2.5">
+              <div className="flex flex-col items-stretch gap-2.5 sm:flex-row sm:flex-wrap sm:items-center">
                 <button
                   type="button"
                   onClick={handleDownloadSummary}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-white px-4 py-2.5 text-xs font-semibold text-fg hover:bg-cream transition-colors cursor-pointer"
+                  className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-border bg-white px-4 py-2.5 text-xs font-semibold text-fg transition-colors hover:bg-cream cursor-pointer sm:w-auto"
                 >
                   <Download className="h-4 w-4" />
                   Download Summary
@@ -855,7 +857,7 @@ const PackageDetail = () => {
                 <button
                   type="button"
                   onClick={handleChatOnWhatsApp}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-navy-900 px-5 py-2.5 text-xs font-semibold text-white hover:bg-primary transition-colors cursor-pointer"
+                  className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-navy-900 px-5 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-primary cursor-pointer sm:w-auto"
                 >
                   <MessageCircle className="h-4 w-4" />
                   Chat on WhatsApp

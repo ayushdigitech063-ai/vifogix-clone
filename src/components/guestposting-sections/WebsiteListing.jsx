@@ -210,13 +210,13 @@ const WebsiteListing = ({ data, websites: defaultWebsites, onFiltersClick }) => 
         />
 
         {/* Categories Tabs */}
-        <div className="mt-10 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap gap-2">
+        <div className="mt-8 flex flex-col gap-3 sm:mt-10 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex w-full min-w-0 flex-nowrap gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:w-auto sm:flex-1 sm:flex-wrap sm:overflow-visible sm:pb-0">
             {categoriesList.map((cat) => (
               <button
                 key={cat}
                 onClick={() => handleCategorySelect(cat)}
-                className={`rounded-full border px-4 py-2 text-sm font-medium transition ${
+                className={`shrink-0 whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-medium transition sm:px-4 sm:py-2 sm:text-sm ${
                   activeCategory === cat
                     ? "border-primary bg-primary text-white"
                     : "border-border bg-white text-gray-600 hover:border-primary hover:text-primary"
@@ -227,13 +227,6 @@ const WebsiteListing = ({ data, websites: defaultWebsites, onFiltersClick }) => 
             ))}
           </div>
 
-          <button
-            onClick={onFiltersClick}
-            className="flex items-center gap-2 rounded-full border border-border bg-white px-4 py-2 text-sm font-medium text-fg hover:bg-gray-50"
-          >
-            <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
-            Filters
-          </button>
         </div>
 
         {/* Subcategories Filter Chips */}

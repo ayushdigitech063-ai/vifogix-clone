@@ -123,7 +123,8 @@ const Navbar = () => {
     children?.some((child) => location.pathname === child.href);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-border bg-surface/90 backdrop-blur">
+    <>
+      <header className="sticky top-0 z-50 border-b border-border bg-white backdrop-blur">
       <nav className="mx-auto flex h-20 max-w-7xl items-center justify-between px-4">
         {/* Brand Logo */}
         <Link to="/" className="flex items-center">
@@ -315,10 +316,44 @@ const Navbar = () => {
           {open ? <X /> : <Menu />}
         </button>
       </nav>
+    </header>
 
-      {/* Mobile Drawer Menu */}
-      {open && (
-        <div className="border-t border-border bg-surface px-4 py-4 lg:hidden animate-fade-in">
+      {/* Mobile Left-Side Drawer Menu */}
+      <div
+        className={`fixed inset-0 z-50 lg:hidden transition-opacity duration-300 ${
+          open ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0"
+        }`}
+        aria-hidden={!open}
+      >
+        <div
+          className="fixed inset-0 bg-black/40 backdrop-blur-[1px]"
+          onClick={() => setOpen(false)}
+        />
+
+        <div
+          className={`fixed inset-y-0 left-0 z-50 flex w-72 max-w-[85vw] flex-col border-r border-border bg-surface shadow-xl transition-transform duration-300 ease-in-out ${
+            open ? "translate-x-0" : "-translate-x-full"
+          }`}
+        >
+          <div className="flex items-center justify-between border-b border-border px-4 py-4">
+            <Link to="/" onClick={() => setOpen(false)} className="flex items-center">
+              <img
+                src="/images/logo.png"
+                alt="sumitdevtech"
+                className="h-9 w-auto object-contain"
+              />
+            </Link>
+            <button
+              type="button"
+              onClick={() => setOpen(false)}
+              className="rounded-lg p-1 text-fg hover:text-primary"
+              aria-label="Close menu"
+            >
+              <X className="h-5 w-5" />
+            </button>
+          </div>
+
+          <div className="flex-1 overflow-y-auto px-4 py-4">
           <ul className="space-y-2">
             {navLinks.map((item) => {
               if (item.children) {
@@ -472,8 +507,9 @@ const Navbar = () => {
             )}
           </div>
         </div>
-      )}
-    </header>
+        </div>
+      </div>
+    </>
   );
 };
 

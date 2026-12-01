@@ -35,15 +35,15 @@ const CategoryChips = ({ categories, active, onSelect, activeCount, onOpenFilter
   };
 
   return (
-    <div className="flex items-center gap-3">
+    <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:gap-3">
       {/* Slider container with left/right buttons */}
-      <div className="relative flex flex-1 items-center min-w-0">
+      <div className="relative flex w-full flex-1 items-center min-w-0">
         {canScrollLeft && (
           <button
             type="button"
             onClick={() => scroll("left")}
             aria-label="Scroll left"
-            className="absolute left-0 z-10 flex h-8 w-8 items-center justify-center rounded-full border border-border bg-white/95 text-fg shadow-sm backdrop-blur-xs transition hover:bg-gray-50 hover:text-primary"
+            className="absolute left-0 z-10 hidden h-8 w-8 items-center justify-center rounded-full border border-border bg-white/95 text-fg shadow-sm backdrop-blur-xs transition hover:bg-gray-50 hover:text-primary sm:flex"
           >
             <ChevronLeft className="h-4 w-4" />
           </button>
@@ -63,7 +63,7 @@ const CategoryChips = ({ categories, active, onSelect, activeCount, onOpenFilter
                 role="tab"
                 aria-selected={isActive}
                 onClick={() => onSelect(cat)}
-                className={`shrink-0 whitespace-nowrap rounded-full border px-4 py-2 text-sm font-medium transition-colors ${
+                className={`shrink-0 whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-medium transition-colors sm:px-4 sm:py-2 sm:text-sm ${
                   isActive
                     ? "border-primary bg-primary text-white"
                     : "border-border bg-surface text-muted hover:border-primary-light hover:text-primary"
@@ -80,7 +80,7 @@ const CategoryChips = ({ categories, active, onSelect, activeCount, onOpenFilter
             type="button"
             onClick={() => scroll("right")}
             aria-label="Scroll right"
-            className="absolute right-0 z-10 flex h-8 w-8 items-center justify-center rounded-full border border-border bg-white/95 text-fg shadow-sm backdrop-blur-xs transition hover:bg-gray-50 hover:text-primary"
+            className="absolute right-0 z-10 hidden h-8 w-8 items-center justify-center rounded-full border border-border bg-white/95 text-fg shadow-sm backdrop-blur-xs transition hover:bg-gray-50 hover:text-primary sm:flex"
           >
             <ChevronRight className="h-4 w-4" />
           </button>
@@ -89,7 +89,7 @@ const CategoryChips = ({ categories, active, onSelect, activeCount, onOpenFilter
 
       <button
         onClick={onOpenFilters}
-        className="inline-flex shrink-0 items-center gap-2 rounded-full border border-border bg-surface px-4 py-2 text-sm font-medium text-fg hover:border-primary-light hover:text-primary"
+        className="inline-flex w-full shrink-0 items-center justify-center gap-2 rounded-full border border-border bg-surface px-4 py-2 text-xs font-medium text-fg hover:border-primary-light hover:text-primary sm:w-auto sm:text-sm"
       >
         {/* <SlidersHorizontal className="h-4 w-4" /> */}
         Filters

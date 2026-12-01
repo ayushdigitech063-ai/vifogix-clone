@@ -6,9 +6,9 @@ const BlogFilters = ({
   onSortChange,
 }) => {
   return (
-    <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <div className="mb-6 flex flex-col gap-3 sm:mb-8 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
       {/* Category Pills */}
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex w-full min-w-0 flex-nowrap items-center gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:w-auto sm:flex-1 sm:flex-wrap sm:overflow-visible sm:pb-0">
         {categories.map((cat) => {
           const isActive = cat === activeCategory;
           return (
@@ -16,7 +16,7 @@ const BlogFilters = ({
               key={cat}
               type="button"
               onClick={() => onSelectCategory(cat)}
-              className={`rounded-full border px-4 py-1.5 text-sm font-medium transition-colors ${
+              className={`shrink-0 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors sm:px-4 sm:text-sm ${
                 isActive
                   ? "border-primary bg-primary text-white"
                   : "border-border bg-white text-gray-600 hover:border-primary hover:text-primary"
@@ -29,7 +29,7 @@ const BlogFilters = ({
       </div>
 
       {/* Sort Select */}
-      <div className="flex items-center gap-2 self-end sm:self-auto">
+      <div className="flex w-full shrink-0 items-center justify-between gap-2 sm:w-auto sm:justify-start">
         <label htmlFor="blog-sort" className="text-xs font-medium text-gray-500 whitespace-nowrap">
           Sort by:
         </label>
@@ -37,7 +37,7 @@ const BlogFilters = ({
           id="blog-sort"
           value={sort}
           onChange={(e) => onSortChange(e.target.value)}
-          className="rounded-lg border border-border bg-white px-3 py-1.5 text-xs font-semibold text-fg outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20"
+          className="min-w-0 flex-1 rounded-lg border border-border bg-white px-3 py-1.5 text-xs font-semibold text-fg outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20 sm:flex-initial"
         >
           <option value="newest">Newest first</option>
           <option value="oldest">Oldest first</option>
