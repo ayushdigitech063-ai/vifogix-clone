@@ -1,13 +1,70 @@
 import React, { useState, useEffect, useRef } from "react";
 import { ExternalLink, Gauge, ShieldCheck, Sparkles, CheckCircle2, ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
-import { lighthouseWebsites } from "../../data/lighthousewebsite";
+import { getPublicPortfolioList } from "../../services/websiteService";
 
-const LightHouseWebsites = () => {
+const  LightHouseWebsites = () => {
+  const [portfolioSites, setPortfolioSites] = useState([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isPlaying, setIsPlaying] = useState(true);
   const [visibleItems, setVisibleItems] = useState(3);
   const touchStartX = useRef(0);
   const touchEndX = useRef(0);
+
+  useEffect(() => {
+    let active = true;
+
+    const fetchPortfolio = async () => {
+      try {
+        const res = await getPublicPortfolioList();
+        if (!active) return;
+        const rawData = res?.data;
+        const list = Array.isArray(rawData)
+          ? rawData
+          : rawData?.projects ||
+            rawData?.portfolios ||
+            rawData?.portfolio ||
+            rawData?.portfolioList ||
+            rawData?.websites ||
+            rawData?.items ||
+            rawData?.docs ||
+            rawData?.results ||
+            (rawData && typeof rawData === "object"
+              ? Object.values(rawData).find((v) => Array.isArray(v))
+              : null) ||
+            (Array.isArray(res) ? res : []);
+
+        if (Array.isArray(list)) {
+          const mapped = [...list]
+            .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
+            .map((item, idx) => ({
+              id: item._id || item.id || idx,
+              title: item.title || "Portfolio Website",
+              domain: item.displayDomain || item.domainUrl || "",
+              url: item.domainUrl || "#",
+              description: item.description || "",
+              category: item.category || "General",
+              subCategory: item.subCategory || null,
+              image: item.thumbnail || "",
+              inhouse: {
+                DA: item.inhouse?.DA ?? "—",
+                PA: item.inhouse?.PA ?? "—",
+                SS: item.inhouse?.SS ?? "—",
+              },
+            }));
+          setPortfolioSites(mapped);
+          setCurrentIndex(0);
+        }
+      } catch {
+        console.error("Failed to fetch portfolio websites.");
+        if (active) setPortfolioSites([]);
+      }
+    };
+
+    fetchPortfolio();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   // Responsive items count per view
   useEffect(() => {
@@ -26,7 +83,7 @@ const LightHouseWebsites = () => {
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
-  const maxIndex = Math.max(0, lighthouseWebsites.length - visibleItems);
+  const maxIndex = Math.max(0, portfolioSites.length - visibleItems);
 
   // Auto sliding timer
   useEffect(() => {
@@ -124,7 +181,7 @@ const LightHouseWebsites = () => {
               transform: `translateX(-${(currentIndex * 100) / visibleItems}%)`,
             }}
           >
-            {lighthouseWebsites.map((site) => (
+            {portfolioSites.map((site) => (
               <div
                 key={site.id}
                 className="flex-shrink-0 px-3 flex"
@@ -148,15 +205,15 @@ const LightHouseWebsites = () => {
                     {/* Overall Score Badge */}
                     <div className="absolute top-3 right-3 flex items-center gap-1.5 bg-emerald-600/95 backdrop-blur-md text-white font-bold px-3 py-1.5 rounded-full shadow-lg border border-emerald-400/30 text-xs">
                       <Gauge className="w-3.5 h-3.5" />
-                      <span>In House {site.score}/100</span>
+                      <span>{site.category}</span>
                     </div>
 
                     {/* Category Pill */}
-                    <div className="absolute bottom-3 left-3">
+                    {/* <div className="absolute bottom-3 left-3">
                       <span className="text-xs font-medium text-white/90 bg-white/20 backdrop-blur-md px-2.5 py-1 rounded-md border border-white/20">
                         {site.category}
                       </span>
-                    </div>
+                    </div> */}
                   </div>
 
                   {/* Content */}
@@ -184,37 +241,29 @@ const LightHouseWebsites = () => {
                       {site.description}
                     </p>
 
-                    {/* Lighthouse Metric Breakdown Pills */}
-                    <div className="grid grid-cols-4 gap-2 mb-4 pt-3 border-t border-border/60">
+                    {/* In-House Metric Breakdown Pills (DA / PA / SS) */}
+                    <div className="grid grid-cols-3 gap-2 mb-4 pt-3 border-t border-border/60">
                       <div className="flex flex-col items-center p-1.5 rounded-lg bg-emerald-50/70 border border-emerald-100">
-                        <span className="text-[10px] text-emerald-800 font-medium">Perf</span>
-                        <span className="text-xs font-bold text-emerald-700">{site.metrics.performance}</span>
+                        <span className="text-[10px] text-emerald-800 font-medium">DA</span>
+                        <span className="text-xs font-bold text-emerald-700">{site.inhouse.DA}</span>
                       </div>
                       <div className="flex flex-col items-center p-1.5 rounded-lg bg-emerald-50/70 border border-emerald-100">
-                        <span className="text-[10px] text-emerald-800 font-medium">A11y</span>
-                        <span className="text-xs font-bold text-emerald-700">{site.metrics.accessibility}</span>
+                        <span className="text-[10px] text-emerald-800 font-medium">PA</span>
+                        <span className="text-xs font-bold text-emerald-700">{site.inhouse.PA}</span>
                       </div>
                       <div className="flex flex-col items-center p-1.5 rounded-lg bg-emerald-50/70 border border-emerald-100">
-                        <span className="text-[10px] text-emerald-800 font-medium">Best P.</span>
-                        <span className="text-xs font-bold text-emerald-700">{site.metrics.bestPractices}</span>
-                      </div>
-                      <div className="flex flex-col items-center p-1.5 rounded-lg bg-emerald-50/70 border border-emerald-100">
-                        <span className="text-[10px] text-emerald-800 font-medium">SEO</span>
-                        <span className="text-xs font-bold text-emerald-700">{site.metrics.seo}</span>
+                        <span className="text-[10px] text-emerald-800 font-medium">SS</span>
+                        <span className="text-xs font-bold text-emerald-700">{site.inhouse.SS}</span>
                       </div>
                     </div>
 
-                    {/* Tags */}
-                    <div className="flex flex-wrap gap-1.5">
-                      {site.tags.map((tag) => (
-                        <span
-                          key={tag}
-                          className="text-[11px] font-medium text-fg/70 bg-gray-100 px-2 py-0.5 rounded-md"
-                        >
-                          {tag}
+                    {site.subCategory && (
+                      <div className="flex flex-wrap gap-1.5">
+                        <span className="text-[11px] font-medium text-fg/70 bg-gray-100 px-2 py-0.5 rounded-md">
+                          {site.subCategory}
                         </span>
-                      ))}
-                    </div>
+                      </div>
+                    )}
                   </div>
                 </div>
 

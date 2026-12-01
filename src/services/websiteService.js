@@ -54,6 +54,30 @@ export const getPublicWebsiteDetails = async (websiteSlug) => {
 };
 
 /**
+ * Fetch Public Portfolio (In-House) Websites
+ * Maps to backend: router.get('/portfolio', getPublicPortfolioList) -> /v1/public/portfolio
+ *
+ * @param {Object} params
+ * @returns {Promise<Object>}
+ */
+export const getPublicPortfolioList = async (params = {}) => {
+  try {
+    const { data } = await api.get("/v1/public/portfolio", { params });
+    return data;
+  } catch (error) {
+    if (error.response?.status === 404) {
+      try {
+        const fallback = await api.get("/v1/portfolio", { params });
+        return fallback.data;
+      } catch (err2) {
+        throw toError(err2, "Failed to fetch portfolio websites.");
+      }
+    }
+    throw toError(error, "Failed to fetch portfolio websites.");
+  }
+};
+
+/**
  * Creates a single website listing
  * Maps to backend: router.post('/websites', validate(addWebsiteSchema), createSingleListing)
  *
@@ -194,12 +218,12 @@ export const getAdminWebsites = async (params = {}) => {
  * Fetches single website details for admin
  * Maps to backend: router.get('/websites/:websiteId', validate(websiteIdParamSchema), getWebsiteDetailsForAdmin) -> /v1/admin/websites/:websiteId
  *
- * @param {string} websiteId
+ * @param {string} websiteSlug
  * @returns {Promise<Object>}
  */
-export const getAdminWebsiteDetail = async (websiteId) => {
+export const getAdminWebsiteDetail = async (websiteSlug) => {
   try {
-    const { data } = await api.get(`/v1/admin/websites/${websiteId}`);
+    const { data } = await api.get(`/v1/admin/websites/${websiteSlug}`);
     return data; // { success, statusCode, message, data: website }
   } catch (error) {
     throw toError(error, "Failed to fetch website details.");
@@ -220,6 +244,112 @@ export const reviewWebsiteStatus = async (websiteId, reviewData) => {
     return data;
   } catch (error) {
     throw toError(error, "Failed to update website status.");
+  }
+};
+
+/**
+ * Fetch all portfolio (in-house) websites for admin
+ * Maps to backend: router.get('/portfolio', getAdminPortfolioList) -> /v1/admin/portfolio
+ *
+ * @param {Object} params
+ * @returns {Promise<Object>}
+ */
+export const getAdminPortfolioList = async (params = {}) => {
+  try {
+    const { data } = await api.get("/v1/admin/portfolio", { params });
+    return data;
+  } catch (error) {
+    throw toError(error, "Failed to fetch portfolio websites.");
+  }
+};
+
+/**
+ * Fetch single portfolio website details for admin
+ * Maps to backend: router.get('/portfolio/:identifier', validate(portfolioIdentifierParamSchema), getAdminPortfolioDetails) -> /v1/admin/portfolio/:identifier
+ *
+ * @param {string} identifier - Portfolio ID or slug
+ * @returns {Promise<Object>}
+ */
+export const getAdminPortfolioDetails = async (identifier) => {
+  try {
+    const { data } = await api.get(`/v1/admin/portfolio/${identifier}`);
+    return data;
+  } catch (error) {
+    throw toError(error, "Failed to fetch portfolio website details.");
+  }
+};
+
+/**
+ * Create a new portfolio website in admin
+ * Maps to backend: router.post('/portfolio', upload.single('thumbnail'), validate(createPortfolioSchema), createPortfolio) -> /v1/admin/portfolio
+ *
+ * @param {FormData|Object} portfolioData
+ * @returns {Promise<Object>}
+ */
+export const createPortfolio = async (portfolioData) => {
+  try {
+    const config =
+      portfolioData instanceof FormData
+        ? { headers: { "Content-Type": "multipart/form-data" } }
+        : {};
+    const { data } = await api.post("/v1/admin/portfolio", portfolioData, config);
+    return data;
+  } catch (error) {
+    throw toError(error, "Failed to create portfolio website.");
+  }
+};
+
+/**
+ * Update an existing portfolio website in admin
+ * Maps to backend: router.patch('/portfolio/:identifier', upload.single('thumbnail'), validate(updatePortfolioSchema), modifyPortfolio) -> /v1/admin/portfolio/:identifier
+ *
+ * @param {string} identifier - Portfolio ID or slug
+ * @param {FormData|Object} portfolioData
+ * @returns {Promise<Object>}
+ */
+export const modifyPortfolio = async (identifier, portfolioData) => {
+  try {
+    const config =
+      portfolioData instanceof FormData
+        ? { headers: { "Content-Type": "multipart/form-data" } }
+        : {};
+    const { data } = await api.patch(`/v1/admin/portfolio/${identifier}`, portfolioData, config);
+    return data;
+  } catch (error) {
+    throw toError(error, "Failed to update portfolio website.");
+  }
+};
+
+/**
+ * Delete a portfolio website in admin
+ * Maps to backend: router.delete('/portfolio/:identifier', validate(portfolioIdentifierParamSchema), removePortfolio) -> /v1/admin/portfolio/:identifier
+ *
+ * @param {string} identifier - Portfolio ID or slug
+ * @returns {Promise<Object>}
+ */
+export const removePortfolio = async (identifier) => {
+  try {
+    const { data } = await api.delete(`/v1/admin/portfolio/${identifier}`);
+    return data;
+  } catch (error) {
+    throw toError(error, "Failed to delete portfolio website.");
+  }
+};
+
+/**
+ * Toggle / update portfolio website status in admin
+ * Maps to backend: router.patch('/portfolio/:identifier/status', validate(togglePortfolioStatusSchema), updatePortfolioStatus) -> /v1/admin/portfolio/:identifier/status
+ *
+ * @param {string} identifier - Portfolio ID or slug
+ * @param {Object} statusData
+ * @returns {Promise<Object>}
+ */
+export const updatePortfolioStatus = async (identifier, statusData = {}) => {
+  try {
+    const { data } = await api.patch(`/v1/admin/portfolio/${identifier}/status`, statusData);
+    return data;
+  } catch (error) {
+    throw toError(error, "Failed to update portfolio website status.");
   }
 };
 

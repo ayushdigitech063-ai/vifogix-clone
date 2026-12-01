@@ -14,6 +14,7 @@ const AdminContactListing = lazy(() => import("../pages/admin/AdminContactListin
 const AdminPackages = lazy(() => import("../pages/admin/AdminPackages"));
 const AdminUserListing = lazy(() => import("../pages/admin/AdminUserListing"));
 const AdminPressReleaseListing = lazy(() => import("../pages/admin/AdminPressReleaseListing"));
+const AdminInHouseWebsites = lazy(() => import("../pages/admin/AdminInHouseWebsites"));
 const AdminSettings = lazy(() => import("../pages/admin/AdminSettings"));
 
 const AdminLoadingFallback = () => (
@@ -86,7 +87,7 @@ export const adminRoutes = [
             ),
           },
           {
-            path: "websites/:websiteId",
+            path: "websites/:websiteSlug",
             element: (
               <Suspense fallback={<AdminLoadingFallback />}>
                 <AdminWebsiteDetail />
@@ -106,6 +107,14 @@ export const adminRoutes = [
             element: (
               <Suspense fallback={<AdminLoadingFallback />}>
                 <AdminPackages />
+              </Suspense>
+            ),
+          },
+          {
+            path: "in-house-websites",
+            element: (
+              <Suspense fallback={<AdminLoadingFallback />}>
+                <AdminInHouseWebsites />
               </Suspense>
             ),
           },

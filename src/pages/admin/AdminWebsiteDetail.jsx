@@ -26,7 +26,7 @@ import { getAdminWebsiteDetail, reviewWebsiteStatus } from "../../services/websi
 import { useToast } from "../../hooks/useToast";
 
 const AdminWebsiteDetail = () => {
-  const { websiteId } = useParams();
+  const { websiteSlug } = useParams();
   const toast = useToast();
 
   const [website, setWebsite] = useState(null);
@@ -50,7 +50,7 @@ const AdminWebsiteDetail = () => {
     setLoading(true);
     setError("");
     try {
-      const res = await getAdminWebsiteDetail(websiteId);
+      const res = await getAdminWebsiteDetail(websiteSlug);
       const data = res?.data || res;
       setWebsite(data);
     } catch (err) {
@@ -63,7 +63,7 @@ const AdminWebsiteDetail = () => {
 
   useEffect(() => {
     let ignore = false;
-    getAdminWebsiteDetail(websiteId)
+    getAdminWebsiteDetail(websiteSlug)
       .then((res) => {
         if (!ignore) {
           setWebsite(res?.data || res);
@@ -80,7 +80,7 @@ const AdminWebsiteDetail = () => {
     return () => {
       ignore = true;
     };
-  }, [websiteId]);
+  }, [websiteSlug]);
 
   const openReviewModal = (targetStatus) => {
     if (!website) return;
@@ -123,7 +123,7 @@ const AdminWebsiteDetail = () => {
       if (reviewModal.monthlyTraffic !== "") payload.monthlyTraffic = reviewModal.monthlyTraffic.trim();
       if (reviewModal.domainAge !== "") payload.domainAge = reviewModal.domainAge.trim();
 
-      await reviewWebsiteStatus(websiteId, payload);
+      await reviewWebsiteStatus(websiteSlug, payload);
       toast.success(
         `Website ${website.domain} has been ${
           reviewModal.targetStatus === "ACTIVE" ? "approved" : "rejected"
