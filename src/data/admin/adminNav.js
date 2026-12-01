@@ -10,6 +10,7 @@ export const adminNav = [
       { label: "Websites", href: "/admin/websites", icon: "globe" },
       { label: "Press Release", href: "/admin/press-releases", icon: "newspaper" },
       { label: "Packages", href: "/admin/packages", icon: "package" },
+      { label: "In House Websites", href: "/admin/in-house-websites", icon: "building" }
     ],
   },
   {

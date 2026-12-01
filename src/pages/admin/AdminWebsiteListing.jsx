@@ -188,8 +188,8 @@ const AdminWebsiteListing = () => {
 
   const handleConfirmReview = async () => {
     if (!reviewModal.website) return;
-    const websiteId = reviewModal.website._id;
-    setActionLoading(websiteId);
+    const websiteSlug = reviewModal.website.slug;
+    setActionLoading(websiteSlug);
 
     try {
       const payload = {
@@ -203,7 +203,7 @@ const AdminWebsiteListing = () => {
       if (reviewModal.monthlyTraffic !== "") payload.monthlyTraffic = reviewModal.monthlyTraffic.trim();
       if (reviewModal.domainAge !== "") payload.domainAge = reviewModal.domainAge.trim();
 
-      await reviewWebsiteStatus(websiteId, payload);
+      await reviewWebsiteStatus(websiteSlug, payload);
       toast.success(
         `Website ${reviewModal.website.domain} has been ${
           reviewModal.targetStatus === "ACTIVE" ? "approved" : "rejected"
@@ -445,10 +445,10 @@ const AdminWebsiteListing = () => {
                 {websites.map((w) => {
                   const seller = w.sellerId;
                   const isPending = w.status === "PENDING_VERIFICATION";
-                  const isOperating = actionLoading === w._id;
+                  const isOperating = actionLoading === w.slug;
 
                   return (
-                    <tr key={w._id} className="transition-colors hover:bg-cream/20">
+                    <tr key={w.slug} className="transition-colors hover:bg-cream/20">
                       {/* Domain */}
                       <td className="px-5 py-4">
                         <div className="flex items-center gap-2.5">
@@ -458,7 +458,7 @@ const AdminWebsiteListing = () => {
                           <div>
                             <div className="flex items-center gap-1.5 font-bold text-fg">
                               <Link
-                                to={`/admin/websites/${w._id}`}
+                                to={`/admin/websites/${w.slug}`}
                                 className="hover:text-primary transition hover:underline"
                                 title="View website details"
                               >
@@ -540,7 +540,7 @@ const AdminWebsiteListing = () => {
                       <td className="px-5 py-4 text-right">
                         <div className="flex items-center justify-end gap-1.5">
                           <Link
-                            to={`/admin/websites/${w._id}`}
+                            to={`/admin/websites/${w.slug}`}
                             className="inline-flex items-center gap-1 rounded-lg border border-border bg-white px-2.5 py-1 text-xs font-semibold text-gray-600 transition hover:bg-cream hover:text-fg"
                             title="View details"
                           >

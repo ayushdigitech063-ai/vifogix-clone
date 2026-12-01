@@ -10,6 +10,7 @@ import {
   Mail,
   Settings,
   Newspaper,
+  Building2,
   X,
   LogOut,
 } from "lucide-react";
@@ -33,6 +34,8 @@ const renderNavIcon = (name) => {
       return <Newspaper {...common} />;
     case "package":
       return <Package {...common} />;
+    case "building":
+      return <Building2 {...common} />;
     case "orders":
       return <ShoppingCart {...common} />;
     case "users":
