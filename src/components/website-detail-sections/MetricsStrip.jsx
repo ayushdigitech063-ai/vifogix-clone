@@ -18,12 +18,14 @@ const MetricsStrip = ({ site }) => {
 
   return (
     <div className="relative z-20 mx-auto max-w-7xl">
-      <div className="rounded-2xl border border-border bg-white p-5 shadow-lg md:p-7">
-        <div className="grid grid-cols-2 gap-4 divide-y divide-border sm:divide-y-0 sm:divide-x md:grid-cols-4 md:gap-6">
+      <div className="rounded-2xl border border-border bg-white p-4 shadow-lg sm:p-5 md:p-7">
+        <div className="grid grid-cols-2 gap-4 md:grid-cols-4 md:gap-6 md:divide-x md:divide-border">
           {metrics.map((m, idx) => (
             <div
               key={m.label}
-              className={`flex flex-col justify-between ${idx > 0 ? "pt-4 sm:pt-0 sm:pl-4 md:pl-6" : ""}`}
+              className={`flex flex-col justify-between ${
+                idx >= 2 ? "border-t border-border pt-4 md:border-t-0 md:pt-0" : ""
+              } ${idx > 0 ? "md:pl-6" : ""}`}
             >
               <div>
                 <div className="flex items-center justify-between">

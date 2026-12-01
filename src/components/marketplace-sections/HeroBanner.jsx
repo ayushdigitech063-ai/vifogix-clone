@@ -3,11 +3,11 @@ import BannerHeading from "../sheared/BannerHeading";
 
 const HeroBanner = () => {
   return (
-    <section className="relative flex min-h-[560px] items-center overflow-hidden border-b border-border bg-navy-900 text-white">
+    <section className="relative flex min-h-[280px] sm:min-h-[400px] md:min-h-[560px] items-center overflow-hidden border-b border-border bg-navy-900 text-white">
       {/* Background Image */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-cover bg-center"
+        className="pointer-events-none absolute inset-0 bg-cover bg-center bg-no-repeat"
         style={{
           backgroundImage:
             "url('https://static0.makeuseofimages.com/wordpress/wp-content/uploads/2022/08/Photo-of-Woman-Writing-on-Tablet-Computer-While-Using-Laptop.jpg')",

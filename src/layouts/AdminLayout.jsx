@@ -1,4 +1,4 @@
-import { useState, useLayoutEffect } from "react";
+import { useState, useLayoutEffect, useCallback } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import Sidebar from "../components/admin/layout/Sidebar";
 import Topbar from "../components/admin/layout/Topbar";
@@ -6,6 +6,7 @@ import Topbar from "../components/admin/layout/Topbar";
 const AdminLayout = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const { pathname } = useLocation();
+  const handleCloseSidebar = useCallback(() => setSidebarOpen(false), []);
 
   useLayoutEffect(() => {
     window.scrollTo(0, 0);
@@ -22,7 +23,7 @@ const AdminLayout = () => {
       </a>
 
       {/* Sidebar (Desktop fixed + Mobile off-canvas drawer) */}
-      <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
+      <Sidebar isOpen={sidebarOpen} onClose={handleCloseSidebar} />
 
       {/* Main Content Area */}
       <div className="flex flex-col lg:pl-[260px]">

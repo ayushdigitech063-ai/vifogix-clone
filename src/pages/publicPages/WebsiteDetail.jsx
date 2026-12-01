@@ -117,16 +117,16 @@ const WebsiteDetail = () => {
   const related = getRelatedWebsites(websites, site, 3);
 
   return (
-    <main className="font-sans bg-cream pb-24 lg:pb-0">
+    <main className="overflow-x-hidden bg-cream pb-24 font-sans lg:pb-0">
       {/* Hero section */}
       <DetailHero site={site} />
 
       {/* Metrics strip overlapping hero */}
       {/* Two-column layout */}
-      <div className="mx-auto max-w-7xl px-4 py-10 md:py-14">
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
+      <div className="mx-auto max-w-7xl px-4 py-6 sm:py-10 md:py-14">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-3 lg:gap-8">
           {/* Left content (2/3) */}
-          <div className="space-y-6 lg:col-span-2">
+          <div className="min-w-0 space-y-5 sm:space-y-6 lg:col-span-2">
             <SectionTabs />
             <AboutSite site={site} detail={detail} />
             <MetricsStrip site={site} />
@@ -137,7 +137,7 @@ const WebsiteDetail = () => {
           </div>
 
           {/* Right sticky order card (1/3) */}
-          <div className="lg:col-span-1">
+          <div className="min-w-0 lg:col-span-1">
             <OrderCard site={site} />
           </div>
         </div>

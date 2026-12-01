@@ -51,10 +51,16 @@ const Sidebar = ({ isOpen, onClose }) => {
   const location = useLocation();
   const drawerRef = useRef(null);
 
+  const onCloseRef = useRef(onClose);
+
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
+
   // Close on route change
   useEffect(() => {
-    onClose?.();
-  }, [location.pathname, onClose]);
+    onCloseRef.current?.();
+  }, [location.pathname]);
 
   // Handle escape key and lock body scroll on mobile
   useEffect(() => {
