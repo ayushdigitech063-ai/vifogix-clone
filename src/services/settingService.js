@@ -62,3 +62,26 @@ export const modifyFooter = async (footerData) => {
     throw toError(error, "Failed to update footer settings.");
   }
 };
+
+/**
+ * Fetch Public Footer data
+ * Maps to backend: router.get('/footer', fetchFooter) -> /v1/public/footer (with fallback /v1/footer)
+ *
+ * @returns {Promise<Object>}
+ */
+export const fetchFooter = async () => {
+  try {
+    const { data } = await api.get("/v1/public/footer");
+    return data;
+  } catch (error) {
+    if (error.response?.status === 404) {
+      try {
+        const fallback = await api.get("/v1/footer");
+        return fallback.data;
+      } catch (err2) {
+        throw toError(err2, "Failed to fetch footer data.");
+      }
+    }
+    throw toError(error, "Failed to fetch footer data.");
+  }
+};
