@@ -1,11 +1,38 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
+import { ShoppingCart, Check, Loader2 } from "lucide-react";
 import { getWebsiteSlug } from "../../utils/websiteHelpers";
+import { addToCart } from "../../services/cartService";
+import { useToast } from "../../hooks/useToast";
 
 const OrderCard = ({ site }) => {
+  const toast = useToast();
+  const [added, setAdded] = useState(false);
+  const [adding, setAdding] = useState(false);
   const price = site.price || 0;
   const days = site.days || site.turnaround || "2–5";
   const linkText = `${site.maxLinks || "1–2"} ${site.linkType || "editorial"} links`;
   const slug = getWebsiteSlug(site);
+
+  const handleAddToCart = async () => {
+    const websiteId = site._id || site.id;
+    if (!websiteId) {
+      toast.error("Website ID is missing.");
+      return;
+    }
+
+    setAdding(true);
+    try {
+      const res = await addToCart({ websiteId });
+      setAdded(true);
+      toast.success(res?.message || `${site.domain || "Website"} added to cart!`);
+      setTimeout(() => setAdded(false), 2000);
+    } catch (err) {
+      toast.error(err.message || "Could not add to cart.");
+    } finally {
+      setAdding(false);
+    }
+  };
 
   const trustBullets = [
     "Manual review before publishing",
@@ -48,6 +75,30 @@ const OrderCard = ({ site }) => {
           >
             Buy now
           </Link>
+
+          <button
+            type="button"
+            onClick={handleAddToCart}
+            disabled={adding}
+            className="flex h-11 w-full items-center justify-center gap-2 rounded-lg border border-primary bg-primary/5 text-sm font-semibold text-primary transition hover:bg-primary/10 focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-60 cursor-pointer"
+          >
+            {adding ? (
+              <>
+                <Loader2 className="h-4 w-4 animate-spin" />
+                <span>Adding...</span>
+              </>
+            ) : added ? (
+              <>
+                <Check className="h-4 w-4" />
+                <span>Added to Cart</span>
+              </>
+            ) : (
+              <>
+                <ShoppingCart className="h-4 w-4" />
+                <span>Add to Cart</span>
+              </>
+            )}
+          </button>
 
           <Link
             to="/contact-us"

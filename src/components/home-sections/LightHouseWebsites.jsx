@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
+import { Link } from "react-router-dom";
 import { ExternalLink, Gauge, ShieldCheck, Sparkles, CheckCircle2, ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
 import { getPublicPortfolioList } from "../../services/websiteService";
 
@@ -38,6 +39,7 @@ const  LightHouseWebsites = () => {
             .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
             .map((item, idx) => ({
               id: item._id || item.id || idx,
+              slug: item.slug || item._id || item.id || "",
               title: item.title || "Portfolio Website",
               domain: item.displayDomain || item.domainUrl || "",
               url: item.domainUrl || "#",
@@ -219,22 +221,31 @@ const  LightHouseWebsites = () => {
                   {/* Content */}
                   <div className="p-5 sm:p-6">
                     <div className="flex items-start justify-between gap-2 mb-2">
-                      <h3 className="text-lg font-bold text-fg group-hover:text-primary transition-colors">
-                        {site.title}
+                      <h3
+                        className="min-w-0 truncate text-lg font-bold text-fg group-hover:text-primary transition-colors cursor-pointer"
+                        title={site.domain}
+                      >
+                        <Link
+                          to={`/website/${site.slug}`}
+                          state={{ isPortfolio: true }}
+                          className="hover:underline"
+                        >
+                          {site.domain}
+                        </Link>
                       </h3>
                       <a
                         href={site.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-muted hover:text-primary p-1 transition-colors"
+                        className="shrink-0 text-muted hover:text-primary p-1 transition-colors"
                         title={`Visit ${site.domain}`}
                       >
                         <ExternalLink className="w-4 h-4" />
                       </a>
                     </div>
 
-                    <p className="text-xs font-mono text-primary font-medium mb-3">
-                      {site.domain}
+                    <p className="text-sm font-mono text-primary font-medium mb-3">
+                      {site.title}
                     </p>
 
                     <p className="text-xs sm:text-sm text-muted line-clamp-2 mb-4 leading-relaxed">

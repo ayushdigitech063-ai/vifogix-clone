@@ -9,6 +9,7 @@ const PackageManagerLogin = lazy(() => import("../pages/packageManagerAdmin/Pack
 const PackageListing = lazy(() => import("../pages/packageManagerAdmin/packageListing"));
 const CreatePackage = lazy(() => import("../pages/packageManagerAdmin/createPackage"));
 const PackageDetail = lazy(() => import("../pages/packageManagerAdmin/packageDetail"));
+const CategoryListing = lazy(() => import("../pages/packageManagerAdmin/CategoryListing"));
 const PackageManagerPackages = lazy(() => import("../pages/packageManagerAdmin/PackageManagerPackages"));
 
 const LoadingFallback = () => (
@@ -45,6 +46,7 @@ export const packageManagerRoutes = [
           { path: "packages/new", element: <CreatePackage /> },
           { path: "packages/edit/:slug", element: <CreatePackage /> },
           { path: "packages/:slug", element: <PackageDetail /> },
+          { path: "categories", element: <CategoryListing /> },
         ],
       },
     ],

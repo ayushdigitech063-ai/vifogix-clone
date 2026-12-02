@@ -3,6 +3,7 @@ import { useState, useLayoutEffect } from "react";
 import { Outlet, useLocation, Link, NavLink, useNavigate } from "react-router-dom";
 import {
   Package,
+  Tag,
   LogOut,
   Menu,
   X,
@@ -91,6 +92,24 @@ const PackageManagerLayout = () => {
             <div className="flex items-center gap-3">
               <Package className="h-4 w-4" />
               <span>Packages</span>
+            </div>
+            <ChevronRight className="h-3.5 w-3.5 opacity-60" />
+          </NavLink>
+
+          <NavLink
+            to="/package-manager/categories"
+            onClick={() => setSidebarOpen(false)}
+            className={({ isActive }) =>
+              `flex items-center justify-between rounded-xl px-3.5 py-2.5 text-xs font-semibold transition-all ${
+                isActive
+                  ? "bg-indigo-600 text-white shadow-md shadow-indigo-600/20"
+                  : "text-slate-400 hover:bg-slate-800/80 hover:text-white"
+              }`
+            }
+          >
+            <div className="flex items-center gap-3">
+              <Tag className="h-4 w-4" />
+              <span>Categories</span>
             </div>
             <ChevronRight className="h-3.5 w-3.5 opacity-60" />
           </NavLink>

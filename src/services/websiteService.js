@@ -78,6 +78,30 @@ export const getPublicPortfolioList = async (params = {}) => {
 };
 
 /**
+ * Fetch Public Portfolio (In-House) Website Details
+ * Maps to backend: router.get('/portfolio/:slug', validate(portfolioSlugParamSchema), getPublicPortfolioDetails) -> /v1/public/portfolio/:slug
+ *
+ * @param {string} slug
+ * @returns {Promise<Object>}
+ */
+export const getPublicPortfolioDetails = async (slug) => {
+  try {
+    const { data } = await api.get(`/v1/public/portfolio/${slug}`);
+    return data;
+  } catch (error) {
+    if (error.response?.status === 404) {
+      try {
+        const fallback = await api.get(`/v1/portfolio/${slug}`);
+        return fallback.data;
+      } catch (err2) {
+        throw toError(err2, "Failed to fetch portfolio website details.");
+      }
+    }
+    throw toError(error, "Failed to fetch portfolio website details.");
+  }
+};
+
+/**
  * Creates a single website listing
  * Maps to backend: router.post('/websites', validate(addWebsiteSchema), createSingleListing)
  *
