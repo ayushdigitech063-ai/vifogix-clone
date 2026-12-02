@@ -96,67 +96,65 @@ const Sidebar = ({ isOpen, onClose }) => {
     : "AD";
 
   const navContent = (
-    <div className="flex h-full flex-col justify-between bg-navy-900 text-white">
+    <div className="flex h-full flex-col bg-navy-900 text-white">
       {/* Brand */}
-      <div>
-        <div className="flex h-16 items-center justify-between border-b border-white/10 px-6">
-          <div className="flex items-center gap-2.5">
-            <div className="flex items-center rounded-lg bg-white p-1.5 shadow-xs">
-              <img
-                src="/images/logo.png"
-                alt="Sumit DevTech"
-                title="Sumit DevTech"
-                className="h-6 w-auto object-contain"
-              />
-            </div>
+      <div className="flex h-16 shrink-0 items-center justify-between border-b border-white/10 px-6">
+        <div className="flex items-center gap-2.5">
+          <div className="flex items-center rounded-lg bg-white p-1.5 shadow-xs">
+            <img
+              src="/images/logo.png"
+              alt="Sumit DevTech"
+              title="Sumit DevTech"
+              className="h-6 w-auto object-contain"
+            />
           </div>
-          {/* Close button on mobile */}
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded p-1 text-gray-400 hover:text-white lg:hidden"
-            aria-label="Close sidebar"
-          >
-            <X className="h-5 w-5" aria-hidden="true" />
-          </button>
         </div>
-
-        {/* Navigation Groups */}
-        <nav aria-label="Admin Navigation" className="space-y-6 px-3 py-6">
-          {adminNav.map((group) => (
-            <div key={group.group}>
-              <p className="px-3 text-[11px] font-bold uppercase tracking-wider text-gray-400">
-                {group.group}
-              </p>
-              <ul className="mt-2 space-y-1">
-                {group.items.map((item) => (
-                  <li key={item.href}>
-                    <NavLink
-                      to={item.href}
-                      end={item.href === "/admin"}
-                      className={({ isActive }) =>
-                        `group flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-all ${
-                          isActive
-                            ? "border-l-[3px] border-accent-yellow bg-white/10 text-white font-semibold"
-                            : "border-l-[3px] border-transparent text-gray-300 hover:bg-white/5 hover:text-white"
-                        }`
-                      }
-                    >
-                      <span className="text-gray-400 group-hover:text-white">
-                        {renderNavIcon(item.icon)}
-                      </span>
-                      <span>{item.label}</span>
-                    </NavLink>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </nav>
+        {/* Close button on mobile */}
+        <button
+          type="button"
+          onClick={onClose}
+          className="rounded p-1 text-gray-400 hover:text-white lg:hidden"
+          aria-label="Close sidebar"
+        >
+          <X className="h-5 w-5" aria-hidden="true" />
+        </button>
       </div>
 
+      {/* Navigation Groups */}
+      <nav aria-label="Admin Navigation" className="flex-1 overflow-y-auto space-y-6 px-3 py-6">
+        {adminNav.map((group) => (
+          <div key={group.group}>
+            <p className="px-3 text-[11px] font-bold uppercase tracking-wider text-gray-400">
+              {group.group}
+            </p>
+            <ul className="mt-2 space-y-1">
+              {group.items.map((item) => (
+                <li key={item.href}>
+                  <NavLink
+                    to={item.href}
+                    end={item.href === "/admin"}
+                    className={({ isActive }) =>
+                      `group flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-all ${
+                        isActive
+                          ? "border-l-[3px] border-accent-yellow bg-white/10 text-white font-semibold"
+                          : "border-l-[3px] border-transparent text-gray-300 hover:bg-white/5 hover:text-white"
+                      }`
+                    }
+                  >
+                    <span className="text-gray-400 group-hover:text-white">
+                      {renderNavIcon(item.icon)}
+                    </span>
+                    <span>{item.label}</span>
+                  </NavLink>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </nav>
+
       {/* User & Logout section */}
-      <div className="border-t border-white/10 p-4">
+      <div className="shrink-0 border-t border-white/10 p-4">
         <div className="flex items-center gap-3">
           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-white">
               A
@@ -205,7 +203,7 @@ const Sidebar = ({ isOpen, onClose }) => {
             role="dialog"
             aria-label="Mobile Admin Navigation"
             aria-modal="true"
-            className="fixed inset-y-0 left-0 w-[260px] shadow-2xl focus:outline-none"
+            className="fixed inset-y-0 left-0 flex h-full w-[260px] flex-col shadow-2xl focus:outline-none"
           >
             {navContent}
           </aside>
