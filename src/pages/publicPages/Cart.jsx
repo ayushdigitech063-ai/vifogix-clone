@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { Link } from "react-router-dom";
 import {
   ShoppingCart,
@@ -7,36 +7,93 @@ import {
   ShieldCheck,
   CreditCard,
   FileText,
+  Loader2,
 } from "lucide-react";
+import { getMyCart, deleteMyCartItem, emptyMyCart } from "../../services/cartService";
+import { useAuth } from "../../hooks/useAuth";
+import { useToast } from "../../hooks/useToast";
 
-const INITIAL_CART = [
-  {
-    id: "c1",
-    websiteName: "TechRadar Insights",
-    url: "techradar.com",
-    serviceType: "Guest Post Placement",
-    contentOption: "Client will provide article",
-    turnaround: "2-3 business days",
-    price: 320,
-    quantity: 1,
-  },
-  {
-    id: "c2",
-    websiteName: "Business Insider Pulse",
-    url: "businessinsider.com",
-    serviceType: "Link Insertion / Niche Edit",
-    contentOption: "Vifogix Copywriting Included",
-    turnaround: "3-5 business days",
-    price: 650,
-    quantity: 1,
-  },
-];
+const mapCartItem = (item, idx) => {
+  const site = item.website || item.websiteId || {};
+  const domain = site.domain || item.domain || item.url || "";
+  return {
+    id: item._id || item.id || site._id || `cart-${idx}`,
+    websiteName: item.websiteName || site.domain || domain || "Website",
+    url: domain,
+    serviceType: item.serviceType || "Guest Post Placement",
+    contentOption:
+      item.contentOption ||
+      (site.linkType ? `${site.maxLinksAllowed || 2} ${site.linkType} links` : "Standard Placement"),
+    turnaround:
+      item.turnaround ||
+      (site.turnaroundDays ? `${site.turnaroundDays} days` : "2–3 business days"),
+    price: Number(item.price ?? site.price ?? 0),
+    quantity: Number(item.quantity ?? 1),
+  };
+};
 
 const Cart = () => {
-  const [items, setItems] = useState(INITIAL_CART);
+  const { user } = useAuth();
+  const toast = useToast();
+  const [items, setItems] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [clearing, setClearing] = useState(false);
 
-  const removeItem = (id) => {
-    setItems((prev) => prev.filter((item) => item.id !== id));
+  const fetchCart = useCallback(async () => {
+    setLoading(true);
+    try {
+      const res = await getMyCart();
+      const rawItems =
+        res?.data?.items ||
+        res?.data?.cart?.items ||
+        res?.items ||
+        (Array.isArray(res?.data) ? res.data : []);
+      setItems(Array.isArray(rawItems) ? rawItems.map(mapCartItem) : []);
+    } catch {
+      setItems([]);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchCart();
+  }, [fetchCart]);
+
+  const removeItem = async (id) => {
+    try {
+      const buyerId = user?._id || user?.id;
+      const payload = { buyerId, itemId: id };
+      console.log("Removing item with payload:", payload);
+      const res = await deleteMyCartItem(payload.itemId, payload.buyerId);
+      const rawItems =
+        res?.data?.items ||
+        res?.data?.cart?.items ||
+        res?.items ||
+        (Array.isArray(res?.data) ? res.data : null);
+
+      if (Array.isArray(rawItems)) {
+        setItems(rawItems.map(mapCartItem));
+      } else {
+        setItems((prev) => prev.filter((item) => item.id !== id));
+      }
+      toast.success("Item removed from cart.");
+    } catch (err) {
+      toast.error(err.message || "Failed to remove item.");
+    }
+  };
+
+  const handleClearCart = async () => {
+    setClearing(true);
+    try {
+      await emptyMyCart();
+      setItems([]);
+      toast.success("Cart cleared.");
+    } catch (err) {
+      toast.error(err.message || "Failed to clear cart.");
+    } finally {
+      setClearing(false);
+    }
   };
 
   const subtotal = items.reduce((acc, curr) => acc + curr.price * curr.quantity, 0);
@@ -47,21 +104,40 @@ const Cart = () => {
     <div className="min-h-[70vh] bg-bg py-10">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         {/* Header */}
-        <div className="mb-8">
-          <div className="flex items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
-              <ShoppingCart className="h-5 w-5 text-primary" />
-            </span>
-            <h1 className="text-2xl font-bold tracking-tight text-fg sm:text-3xl">
-              Shopping Cart
-            </h1>
+        <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <div className="flex items-center gap-3">
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                <ShoppingCart className="h-5 w-5 text-primary" />
+              </span>
+              <h1 className="text-2xl font-bold tracking-tight text-fg sm:text-3xl">
+                Shopping Cart
+              </h1>
+            </div>
+            <p className="mt-1 text-sm text-muted">
+              Review your selected publications and order details before checkout.
+            </p>
           </div>
-          <p className="mt-1 text-sm text-muted">
-            Review your selected publications and order details before checkout.
-          </p>
+
+          {items.length > 0 && (
+            <button
+              type="button"
+              onClick={handleClearCart}
+              disabled={clearing}
+              className="inline-flex items-center gap-1.5 self-start rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-100 disabled:opacity-50 cursor-pointer"
+            >
+              {clearing ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Trash2 className="h-3.5 w-3.5" />}
+              <span>Clear Cart</span>
+            </button>
+          )}
         </div>
 
-        {items.length === 0 ? (
+        {loading ? (
+          <div className="flex min-h-[300px] flex-col items-center justify-center">
+            <Loader2 className="h-8 w-8 animate-spin text-primary" />
+            <span className="mt-3 text-xs text-muted">Loading cart...</span>
+          </div>
+        ) : items.length === 0 ? (
           <div className="flex min-h-[380px] flex-col items-center justify-center rounded-2xl border border-dashed border-border bg-white p-8 text-center shadow-sm">
             <div className="flex h-16 w-16 items-center justify-center rounded-full bg-cream text-muted">
               <ShoppingCart className="h-8 w-8 text-muted" />
