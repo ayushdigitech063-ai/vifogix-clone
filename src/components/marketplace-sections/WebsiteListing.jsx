@@ -1,9 +1,10 @@
 // src/components/marketplace-sections/WebsiteListing.jsx
 import { useRef, useState, useEffect, useCallback } from "react";
+import { useParams, useNavigate } from "react-router-dom";
 import { Loader2, AlertCircle } from "lucide-react";
 import { websites as mockWebsites } from "../../data/websites";
 import { useWebsiteFilters } from "../../hooks/useWebsiteFilters";
-import { getMarketplaceWebsites, getMainCategories } from "../../services/websiteService";
+import { getMarketplaceWebsites, getMainCategories, getSubCategoriesByCategory } from "../../services/websiteService";
 import { getMyWishlistedIds } from "../../services/wishlistService";
 import { useAuth } from "../../hooks/useAuth";
 import SectionHeading from "../sheared/SectionHeading";
@@ -15,7 +16,15 @@ import Pagination from "./Pagination";
 
 const PAGE_SIZE = 8;
 
+const toSlug = (val) =>
+  String(val || "")
+    .toLowerCase()
+    .trim()
+    .replace(/\s+/g, "-");
+
 const WebsiteListing = () => {
+  const { category, subcategory } = useParams();
+  const navigate = useNavigate();
   const sectionRef = useRef(null);
   const [page, setPage] = useState(1);
   const [filtersOpen, setFiltersOpen] = useState(false);
@@ -27,6 +36,10 @@ const WebsiteListing = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [apiCategories, setApiCategories] = useState(["All"]);
+  const [subCategoriesList, setSubCategoriesList] = useState([]);
+  const [subCategoriesLoading, setSubCategoriesLoading] = useState(false);
+  const [activeSubCategory, setActiveSubCategory] = useState("All");
+  const [isResolvingUrl, setIsResolvingUrl] = useState(Boolean(category));
 
   // Fetch wishlisted IDs if logged in as buyer
   useEffect(() => {
@@ -69,10 +82,24 @@ const WebsiteListing = () => {
         const cats = await getMainCategories();
         if (mounted && Array.isArray(cats) && cats.length > 0) {
           setApiCategories(["All", ...cats]);
+          if (category) {
+            const matchedCat = cats.find((c) => toSlug(c) === toSlug(decodeURIComponent(category)));
+            if (matchedCat) {
+              updateFilters({ category: matchedCat });
+              if (!subcategory) {
+                setIsResolvingUrl(false);
+              }
+            } else {
+              setIsResolvingUrl(false);
+            }
+          }
+        } else if (mounted) {
+          setIsResolvingUrl(false);
         }
       } catch (err) {
         // Fallback to hook categories if categories endpoint fails
         void err;
+        if (mounted) setIsResolvingUrl(false);
       }
     };
     fetchCats();
@@ -81,8 +108,48 @@ const WebsiteListing = () => {
     };
   }, []);
 
+  // Fetch Subcategories when selected category changes
+  useEffect(() => {
+    let mounted = true;
+    setActiveSubCategory("All");
+    if (!filters.category || filters.category === "All") {
+      setSubCategoriesList([]);
+      return;
+    }
+
+    const fetchSubs = async () => {
+      setSubCategoriesLoading(true);
+      try {
+        const subs = await getSubCategoriesByCategory(filters.category);
+        if (mounted) {
+          setSubCategoriesList(Array.isArray(subs) && subs.length > 0 ? ["All", ...subs] : []);
+          if (subcategory && Array.isArray(subs)) {
+            const matchedSub = subs.find((s) => toSlug(s) === toSlug(decodeURIComponent(subcategory)));
+            if (matchedSub) {
+              setActiveSubCategory(matchedSub);
+            }
+          }
+        }
+      } catch (err) {
+        void err;
+        if (mounted) setSubCategoriesList([]);
+      } finally {
+        if (mounted) {
+          setSubCategoriesLoading(false);
+          setIsResolvingUrl(false);
+        }
+      }
+    };
+
+    fetchSubs();
+    return () => {
+      mounted = false;
+    };
+  }, [filters.category]);
+
   // Fetch Public Marketplace Listings from Backend API
   const fetchMarketplaceListings = useCallback(async () => {
+    if (isResolvingUrl) return;
     try {
       const params = {
         page: 1,
@@ -90,6 +157,9 @@ const WebsiteListing = () => {
       };
       if (filters.category && filters.category !== "All") {
         params.category = filters.category;
+      }
+      if (activeSubCategory && activeSubCategory !== "All") {
+        params.subCategory = activeSubCategory;
       }
       const res = await getMarketplaceWebsites(params);
       const items = res?.data?.websites || res?.websites || [];
@@ -107,9 +177,10 @@ const WebsiteListing = () => {
     } finally {
       setLoading(false);
     }
-  }, [filters.category]);
+  }, [filters.category, activeSubCategory, isResolvingUrl]);
 
   useEffect(() => {
+    if (isResolvingUrl) return;
     let active = true;
     const loadData = async () => {
       try {
@@ -119,6 +190,9 @@ const WebsiteListing = () => {
         };
         if (filters.category && filters.category !== "All") {
           params.category = filters.category;
+        }
+        if (activeSubCategory && activeSubCategory !== "All") {
+          params.subCategory = activeSubCategory;
         }
         const res = await getMarketplaceWebsites(params);
         if (!active) return;
@@ -142,7 +216,7 @@ const WebsiteListing = () => {
     return () => {
       active = false;
     };
-  }, [filters.category]);
+  }, [filters.category, activeSubCategory, isResolvingUrl]);
 
   // Any filter change sends the user back to page 1
   const handleChange = (patch) => {
@@ -177,10 +251,52 @@ const WebsiteListing = () => {
         <CategoryChips
           categories={displayedCategories}
           active={filters.category}
-          onSelect={(category) => handleChange({ category })}
+          onSelect={(cat) => {
+            handleChange({ category: cat });
+            if (!cat || cat === "All") {
+              navigate("/marketplace");
+            } else {
+              navigate(`/marketplace/${toSlug(cat)}`);
+            }
+          }}
           activeCount={activeCount}
           onOpenFilters={() => setFiltersOpen(true)}
         />
+
+        {(subCategoriesLoading || subCategoriesList.length > 0) && (
+          <div className="mt-4 flex flex-wrap items-center gap-2 rounded-xl border border-border/60 bg-cream/30 p-3">
+            <span className="text-xs font-semibold text-muted">Subcategories:</span>
+            {subCategoriesLoading ? (
+              <div className="flex items-center gap-1.5 text-xs text-muted">
+                <Loader2 className="h-3.5 w-3.5 animate-spin text-primary" />
+                <span>Loading subcategories...</span>
+              </div>
+            ) : (
+              subCategoriesList.map((sub) => (
+                <button
+                  key={sub}
+                  onClick={() => {
+                    setActiveSubCategory(sub);
+                    setPage(1);
+                    const catSlug = toSlug(filters.category);
+                    if (!sub || sub === "All") {
+                      navigate(`/marketplace/${catSlug}`);
+                    } else {
+                      navigate(`/marketplace/${catSlug}/${toSlug(sub)}`);
+                    }
+                  }}
+                  className={`rounded-lg px-3 py-1 text-xs font-medium transition ${
+                    activeSubCategory === sub
+                      ? "bg-primary text-white"
+                      : "bg-surface text-fg hover:bg-white hover:text-primary border border-border"
+                  }`}
+                >
+                  {sub}
+                </button>
+              ))
+            )}
+          </div>
+        )}
 
         <ResultsToolbar
           count={results.length}

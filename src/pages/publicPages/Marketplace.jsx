@@ -12,7 +12,13 @@ const Marketplace = () => {
         onCategoryChange={(cat) => console.log(cat)}
         onFiltersClick={() => setShowFilters(true)}
       />
-      <WebsiteListing />
+      <WebsiteListing
+        data={{
+          eyebrow: "Websites",
+          title: "Boost Your SEO with Trusted Guest Posts",
+          description: "High-quality guest posts and backlinks, no matter the package you choose",
+        }}
+      />
       <TestimonialsSection tone="cream" />
       <CtaBanner tone="navy" />
       <FaqSection tone="cream" />

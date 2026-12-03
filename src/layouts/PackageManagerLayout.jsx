@@ -1,4 +1,4 @@
-// src/layouts/PackageManagerLayout.jsx
+﻿// src/layouts/PackageManagerLayout.jsx
 import { useState, useLayoutEffect } from "react";
 import { Outlet, useLocation, Link, NavLink, useNavigate } from "react-router-dom";
 import {
@@ -28,7 +28,7 @@ const PackageManagerLayout = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 font-sans antialiased">
+    <div className="min-h-screen bg-background text-fg font-sans antialiased">
       {/* Mobile Backdrop */}
       {sidebarOpen && (
         <div
@@ -39,19 +39,19 @@ const PackageManagerLayout = () => {
 
       {/* Sidebar */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col bg-slate-900 text-slate-100 transition-transform duration-300 lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col bg-navy-900 text-white transition-transform duration-300 lg:translate-x-0 ${
           sidebarOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
         {/* Brand */}
-        <div className="flex h-16 items-center justify-between px-6 border-b border-slate-800">
+        <div className="flex h-16 items-center justify-between px-6 border-b border-white/10">
           <Link to="/package-manager/packages" className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-md shadow-indigo-600/30">
+            {/* <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-white shadow-md">
               <Package className="h-5 w-5" />
-            </div>
+            </div> */}
             <div>
-              <span className="text-base font-bold text-white tracking-tight">Vefogix</span>
-              <span className="block text-[10px] font-semibold text-indigo-400">
+              <span className="text-base font-bold text-white tracking-tight">Sumit DevTech</span>
+              <span className="block text-[10px] font-semibold text-accent-yellow">
                 Package Manager Admin
               </span>
             </div>
@@ -59,19 +59,19 @@ const PackageManagerLayout = () => {
           <button
             type="button"
             onClick={() => setSidebarOpen(false)}
-            className="rounded-lg p-1 text-slate-400 hover:bg-slate-800 hover:text-white lg:hidden"
+            className="rounded-lg p-1 text-gray-400 hover:bg-white/10 hover:text-white lg:hidden"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
 
         {/* Role Badge */}
-        <div className="mx-4 mt-4 rounded-xl bg-slate-800/60 p-3 border border-slate-800">
+        <div className="mx-4 mt-4 rounded-xl bg-white/5 p-3 border border-white/10">
           <div className="flex items-center gap-2">
-            <ShieldCheck className="h-4 w-4 text-indigo-400" />
-            <span className="text-xs font-semibold text-slate-300">Package Admin Portal</span>
+            <ShieldCheck className="h-4 w-4 text-accent-yellow" />
+            <span className="text-xs font-semibold text-gray-200">Package Admin Portal</span>
           </div>
-          <p className="mt-1 text-[11px] text-slate-400 truncate">
+          <p className="mt-1 text-[11px] text-gray-400 truncate">
             {user?.email || "package.manager@vefogix.com"}
           </p>
         </div>
@@ -84,8 +84,8 @@ const PackageManagerLayout = () => {
             className={({ isActive }) =>
               `flex items-center justify-between rounded-xl px-3.5 py-2.5 text-xs font-semibold transition-all ${
                 isActive
-                  ? "bg-indigo-600 text-white shadow-md shadow-indigo-600/20"
-                  : "text-slate-400 hover:bg-slate-800/80 hover:text-white"
+                  ? "border-l-[3px] border-accent-yellow bg-white/10 text-white font-semibold"
+                  : "text-gray-400 hover:bg-white/10/80 hover:text-white"
               }`
             }
           >
@@ -102,8 +102,8 @@ const PackageManagerLayout = () => {
             className={({ isActive }) =>
               `flex items-center justify-between rounded-xl px-3.5 py-2.5 text-xs font-semibold transition-all ${
                 isActive
-                  ? "bg-indigo-600 text-white shadow-md shadow-indigo-600/20"
-                  : "text-slate-400 hover:bg-slate-800/80 hover:text-white"
+                  ? "border-l-[3px] border-accent-yellow bg-white/10 text-white font-semibold"
+                  : "text-gray-400 hover:bg-white/10/80 hover:text-white"
               }`
             }
           >
@@ -116,7 +116,7 @@ const PackageManagerLayout = () => {
         </nav>
 
         {/* Footer / Logout */}
-        <div className="p-4 border-t border-slate-800">
+        <div className="p-4 border-t border-white/10">
           <button
             type="button"
             onClick={handleLogout}
@@ -160,4 +160,5 @@ const PackageManagerLayout = () => {
 };
 
 export default PackageManagerLayout;
+
 
