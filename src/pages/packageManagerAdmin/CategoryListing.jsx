@@ -84,14 +84,16 @@ const CategoryListing = () => {
             Manage SEO activity categories, per link pricing, and quantity limits.
           </p>
         </div>
+        <div className="flex items-center gap-2">
         <button
           type="button"
           onClick={handleOpenModal}
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-indigo-700 transition-colors cursor-pointer"
+          className="iinline-flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-white shadow-sm hover:opacity-90 transition-colors cursor-pointer"
         >
           <Plus className="h-4 w-4" />
-          <span>Create Category</span>
+          Create Category
         </button>
+        </div>
       </div>
 
       {/* Search */}

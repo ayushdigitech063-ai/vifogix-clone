@@ -1,4 +1,4 @@
-// src/pages/packageManagerAdmin/packageListing.jsx
+﻿// src/pages/packageManagerAdmin/packageListing.jsx
 import { useState, useEffect, useCallback } from "react";
 import {
   Package,
@@ -163,7 +163,7 @@ const PackageListing = () => {
             </button>
             <Link
               to="/package-manager/packages/new"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-indigo-700 transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-white shadow-sm hover:opacity-90 transition-colors cursor-pointer"
             >
               <Plus className="h-4 w-4" />
               Create Package
@@ -184,7 +184,7 @@ const PackageListing = () => {
               setSearch(e.target.value);
               setPage(1);
             }}
-            className="w-full rounded-xl border border-border bg-cream/40 py-2 pl-9 pr-4 text-xs font-medium text-fg placeholder:text-gray-400 focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-1 focus:ring-indigo-500"
+            className="w-full rounded-xl border border-border bg-cream/40 py-2 pl-9 pr-4 text-xs font-medium text-fg placeholder:text-gray-400 focus:border-primary focus:bg-white focus:outline-none focus:ring-1 focus:ring-primary"
           />
         </div>
 
@@ -196,7 +196,7 @@ const PackageListing = () => {
               setStatusFilter(e.target.value);
               setPage(1);
             }}
-            className="rounded-xl border border-border bg-cream/40 px-3 py-2 text-xs font-semibold text-fg focus:border-indigo-500 focus:bg-white focus:outline-none"
+            className="rounded-xl border border-border bg-cream/40 px-3 py-2 text-xs font-semibold text-fg focus:border-primary focus:bg-white focus:outline-none"
           >
             <option value="ALL">All Status</option>
             <option value="ACTIVE">Active Only</option>
@@ -224,7 +224,7 @@ const PackageListing = () => {
                 <tr>
                   <td colSpan={6} className="py-12 text-center text-gray-400">
                     <div className="flex flex-col items-center justify-center gap-2">
-                      <Loader2 className="h-6 w-6 animate-spin text-indigo-600" />
+                      <Loader2 className="h-6 w-6 animate-spin text-primary" />
                       <span className="text-xs font-medium">Loading packages...</span>
                     </div>
                   </td>
@@ -256,14 +256,14 @@ const PackageListing = () => {
                       {/* Package Details */}
                       <td className="py-4 pl-6 pr-3">
                         <div className="flex items-start gap-3">
-                          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
+                          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
                             <Package className="h-4 w-4" />
                           </div>
                           <div>
                             <div className="flex items-center gap-2">
                               <span className="font-bold text-fg text-sm">{pkg.name}</span>
                               {pkg.badgeText && (
-                                <span className="rounded-full bg-indigo-100 px-2 py-0.5 text-[10px] font-semibold text-indigo-700">
+                                <span className="rounded-full bg-indigo-100 px-2 py-0.5 text-[10px] font-semibold text-primary">
                                   {pkg.badgeText}
                                 </span>
                               )}
@@ -278,7 +278,7 @@ const PackageListing = () => {
                       {/* Price & Billing */}
                       <td className="px-3 py-4 whitespace-nowrap">
                         {pkg.isCustomPrice ? (
-                          <span className="font-bold text-indigo-600 text-sm">
+                          <span className="font-bold text-primary text-sm">
                             {pkg.customPriceLabel || "Custom"}
                           </span>
                         ) : (
@@ -350,7 +350,7 @@ const PackageListing = () => {
                           <Link
                             to={`/package-manager/packages/edit/${slug}`}
                             title="Edit Package"
-                            className="rounded-lg p-1.5 text-indigo-600 hover:bg-indigo-50 transition-colors cursor-pointer inline-flex items-center"
+                            className="rounded-lg p-1.5 text-primary hover:bg-primary/10 transition-colors cursor-pointer inline-flex items-center"
                           >
                             <Edit className="h-4 w-4" />
                           </Link>
@@ -414,3 +414,4 @@ const PackageListing = () => {
 };
 
 export default PackageListing;
+

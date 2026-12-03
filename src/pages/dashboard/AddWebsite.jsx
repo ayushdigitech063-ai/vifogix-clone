@@ -55,6 +55,8 @@ const AddWebsite = () => {
   const [categoriesLoading, setCategoriesLoading] = useState(false);
   const [subCategoriesList, setSubCategoriesList] = useState([]);
   const [subCategoriesLoading, setSubCategoriesLoading] = useState(false);
+  const [customCategory, setCustomCategory] = useState("");
+  const [customSubCategory, setCustomSubCategory] = useState("");
 
   // Bulk CSV Upload State
   const [csvFile, setCsvFile] = useState(null);
@@ -97,7 +99,9 @@ const AddWebsite = () => {
       try {
         const cats = await getMainCategories();
         if (mounted) {
-          setCategoriesList(cats);
+          const list = Array.isArray(cats) ? [...cats] : [];
+          if (!list.includes("Custom")) list.push("Custom");
+          setCategoriesList(list);
         }
       } catch (err) {
         if (mounted) {
@@ -175,7 +179,7 @@ const AddWebsite = () => {
   // Fetch subcategories whenever selected category changes
   useEffect(() => {
     let mounted = true;
-    if (!form.category) {
+    if (!form.category || form.category === "Custom") {
       return;
     }
 
@@ -216,8 +220,17 @@ const AddWebsite = () => {
       }
       return updated;
     });
-    if (name === "category" && !value) {
-      setSubCategoriesList([]);
+    if (name === "category") {
+      setCustomCategory("");
+      setCustomSubCategory("");
+      setErrors((prev) => ({
+        ...prev,
+        customCategory: "",
+        customSubCategory: "",
+      }));
+      if (!value || value === "Custom") {
+        setSubCategoriesList([]);
+      }
     }
     if (errors[name]) {
       setErrors((prev) => ({ ...prev, [name]: "" }));
@@ -238,13 +251,31 @@ const AddWebsite = () => {
   };
 
   const validate = () => {
-    const result = addWebsiteSchema.safeParse(form);
+    const isCustom = form.category === "Custom";
+    const dataToValidate = isCustom
+      ? {
+          ...form,
+          category: customCategory.trim(),
+          subCategories: customSubCategory.trim() ? [customSubCategory.trim()] : [],
+        }
+      : form;
+    const result = addWebsiteSchema.safeParse(dataToValidate);
     if (result.success) return {};
 
     const next = {};
     const fieldErrors = result.error.flatten().fieldErrors;
     for (const [key, msgs] of Object.entries(fieldErrors)) {
       if (msgs && msgs[0]) next[key] = msgs[0];
+    }
+    if (isCustom) {
+      if (!customCategory.trim()) {
+        next.customCategory = next.category || "Custom category is required.";
+      }
+      delete next.category;
+      if (!customSubCategory.trim()) {
+        next.customSubCategory = next.subCategories || "Custom subcategory is required.";
+      }
+      delete next.subCategories;
     }
     return next;
   };
@@ -474,11 +505,13 @@ const AddWebsite = () => {
 
     try {
       // Build clean payload matching Mongoose schema
+      const isCustom = form.category === "Custom";
       const payload = {
+        ...(isCustom ? { isCustomCategory: true } : {}),
         // sellerId: user?._id || user?.id,
         domain: form.domain,
-        category: form.category,
-        subCategories: form.subCategories,
+        category: isCustom ? customCategory.trim() : form.category,
+        subCategories: isCustom ? [customSubCategory.trim()] : form.subCategories,
         country: form.country.trim(),
         language: form.language || "English",
         mozDA: form.mozDA !== "" ? Number(form.mozDA) : null,
@@ -788,14 +821,79 @@ const AddWebsite = () => {
               )}
             </div>
 
-            {/* Subcategories Dropdown / Multi-Select Chips */}
-            <div>
-              <label
-                htmlFor="subCategories"
-                className="block text-xs font-semibold text-fg mb-1.5"
-              >
-                Subcategory <span className="text-accent-red">*</span>
-              </label>
+            {/* Subcategories Dropdown / Multi-Select Chips or Custom Inputs */}
+            {form.category === "Custom" ? (
+              <div className="space-y-4">
+                <div>
+                  <label
+                    htmlFor="customCategory"
+                    className="block text-xs font-semibold text-fg mb-1.5"
+                  >
+                    Custom Category <span className="text-accent-red">*</span>
+                  </label>
+                  <input
+                    id="customCategory"
+                    type="text"
+                    name="customCategory"
+                    value={customCategory}
+                    onChange={(e) => {
+                      setCustomCategory(e.target.value);
+                      if (errors.customCategory) {
+                        setErrors((prev) => ({ ...prev, customCategory: "" }));
+                      }
+                    }}
+                    placeholder="Enter custom category"
+                    className={`w-full rounded-xl border bg-surface px-3 py-2.5 text-sm font-medium text-fg outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20 ${
+                      errors.customCategory ? "border-accent-red" : "border-border"
+                    }`}
+                  />
+                  {errors.customCategory && (
+                    <p className="mt-1.5 flex items-center gap-1 text-xs text-accent-red font-medium">
+                      <AlertCircle className="h-3.5 w-3.5" />
+                      <span>{errors.customCategory}</span>
+                    </p>
+                  )}
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="customSubCategory"
+                    className="block text-xs font-semibold text-fg mb-1.5"
+                  >
+                    Custom Subcategory <span className="text-accent-red">*</span>
+                  </label>
+                  <input
+                    id="customSubCategory"
+                    type="text"
+                    name="customSubCategory"
+                    value={customSubCategory}
+                    onChange={(e) => {
+                      setCustomSubCategory(e.target.value);
+                      if (errors.customSubCategory) {
+                        setErrors((prev) => ({ ...prev, customSubCategory: "" }));
+                      }
+                    }}
+                    placeholder="Enter custom subcategory"
+                    className={`w-full rounded-xl border bg-surface px-3 py-2.5 text-sm font-medium text-fg outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20 ${
+                      errors.customSubCategory ? "border-accent-red" : "border-border"
+                    }`}
+                  />
+                  {errors.customSubCategory && (
+                    <p className="mt-1.5 flex items-center gap-1 text-xs text-accent-red font-medium">
+                      <AlertCircle className="h-3.5 w-3.5" />
+                      <span>{errors.customSubCategory}</span>
+                    </p>
+                  )}
+                </div>
+              </div>
+            ) : (
+              <div>
+                <label
+                  htmlFor="subCategories"
+                  className="block text-xs font-semibold text-fg mb-1.5"
+                >
+                  Subcategory <span className="text-accent-red">*</span>
+                </label>
               
               {!form.category ? (
                 <div className="rounded-xl border border-dashed border-border bg-cream/40 p-3 text-xs text-muted">
@@ -865,7 +963,8 @@ const AddWebsite = () => {
                   <span>{errors.subCategories}</span>
                 </p>
               )}
-            </div>
+              </div>
+            )}
 
             {/* Target Country */}
             <div>
