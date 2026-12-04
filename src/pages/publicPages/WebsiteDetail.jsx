@@ -22,7 +22,7 @@ import WebsiteFaq from "../../components/website-detail-sections/WebsiteFaq";
 import OrderCard from "../../components/website-detail-sections/OrderCard";
 import MobileOrderBar from "../../components/website-detail-sections/MobileOrderBar";
 import RelatedWebsites from "../../components/website-detail-sections/RelatedWebsites";
-import WebsiteNotFound from "../../components/website-detail-sections/WebsiteNotFound";
+import NotFound from "./NotFound";
 import { Loader2 } from "lucide-react";
 
 const WebsiteDetail = () => {
@@ -130,7 +130,7 @@ const WebsiteDetail = () => {
   }
 
   if (!site) {
-    return <WebsiteNotFound />;
+    return <NotFound />;
   }
 
   const detail = getWebsiteDetail(site);

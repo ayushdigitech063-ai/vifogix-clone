@@ -1,8 +1,8 @@
 export const navLinks = [
   { label: "Marketplace", href: "/marketplace" },
   { label: "Link Building", href: "/link-building-services" },
-  { label: "Guest Posting", href: "/guest-posting-services" },
-  { label: "Press Release", href: "/press-release" },
+  { label: "Guest Post Services", href: "/guest-post-services" },
+  { label: "PR Services", href: "/pr-services" },
   {
     label: "Resources",
     children: [

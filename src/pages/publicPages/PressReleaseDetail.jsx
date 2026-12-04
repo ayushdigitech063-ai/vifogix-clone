@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import NotFound from "./NotFound";
 import { useParams, Link } from "react-router-dom";
 import {
   ArrowLeft,
@@ -108,22 +109,7 @@ const PressReleaseDetail = () => {
   }
 
   if (error || !pr) {
-    return (
-      <div className="mx-auto flex min-h-[60vh] max-w-2xl flex-col items-center justify-center px-4 text-center">
-        <AlertCircle className="h-12 w-12 text-rose-500 mb-3" />
-        <h2 className="text-xl font-bold text-fg">Press Release Not Found</h2>
-        <p className="mt-1 text-sm text-gray-500">
-          The requested package could not be retrieved or is no longer available.
-        </p>
-        <Link
-          to="/press-release"
-          className="mt-5 inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-primary-light"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          Back to Press Releases
-        </Link>
-      </div>
-    );
+    return <NotFound />;
   }
 
   return (

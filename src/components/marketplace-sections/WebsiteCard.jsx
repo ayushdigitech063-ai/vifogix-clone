@@ -171,6 +171,7 @@ const WebsiteCard = ({ site, isWishlisted = false, onWishlistToggle }) => {
           <div className="min-w-0">
             <Link
               className="block truncate font-semibold text-fg hover:text-primary transition"
+              onClick={handleSubmit}
             >
               {domain}
             </Link>

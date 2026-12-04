@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo } from "react";
+import NotFound from "../../pages/publicPages/NotFound";
 import { useParams, Link } from "react-router-dom";
 import { jsPDF } from "jspdf";
 import {
@@ -475,20 +476,7 @@ const PackageDetail = () => {
   }
 
   if (error || !pkg) {
-    return (
-      <div className="flex min-h-[60vh] flex-col items-center justify-center bg-cream p-8 text-center">
-        <AlertCircle className="h-10 w-10 text-accent-red mb-3" />
-        <h2 className="text-lg font-bold text-fg">Package Not Found</h2>
-        <p className="text-sm text-muted mt-1">{error || "Unable to load this package."}</p>
-        <Link
-          to="/link-building-services"
-          className="mt-5 inline-flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-white hover:bg-primary-light"
-        >
-          <ArrowLeft className="h-3.5 w-3.5" />
-          Back to Link Building Packages
-        </Link>
-      </div>
-    );
+    return <NotFound />;
   }
 
   return (
