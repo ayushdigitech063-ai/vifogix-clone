@@ -21,6 +21,7 @@ const Marketplace = lazy(() => import("../pages/publicPages/Marketplace"));
 const LinkBuilding = lazy(() => import("../pages/publicPages/Linkbuilding"));
 const LinkBuildingPackageDetail = lazy(() => import("../components/linkbuilding-sections/PackageDetail"));
 const WebsiteDetail = lazy(() => import("../pages/publicPages/WebsiteDetail"));
+const NotFound = lazy(() => import("../pages/publicPages/NotFound"));
 const PressReleaseDetail = lazy(() => import("../pages/publicPages/PressReleaseDetail"));
 const BlogDetail = lazy(() => import("../pages/publicPages/BlogDetail"));
 const Wishlist = lazy(() => import("../pages/publicPages/Wishlist"));
@@ -57,12 +58,12 @@ export const router = createBrowserRouter([
       { path: "website/:slug", element: <WebsiteDetail /> },
       { path: "link-building-services", element: <LinkBuilding /> },
       { path: "link-building-services/:slug", element: <LinkBuildingPackageDetail /> },
-      { path: "guest-posting-services", element: <GuestPosting /> },
-      {path: "guest-posting-services/:category", element: <GuestPosting /> },
-       {path: "guest-posting-services/:category/:subcategory", element: <GuestPosting /> },
-      { path: "press-release", element: <PressRelease /> },
-      { path: "press-release/:id", element: <PressReleaseDetail /> },
-      { path: "press-release/package/:id", element: <PressReleaseDetail /> },
+      { path: "guest-post-services", element: <GuestPosting /> },
+      {path: "guest-post-services/:category", element: <GuestPosting /> },
+       {path: "guest-post-services/:category/:subcategory", element: <GuestPosting /> },
+      { path: "pr-services", element: <PressRelease /> },
+      { path: "pr-services/:id", element: <PressReleaseDetail /> },
+      { path: "pr-services/package/:id", element: <PressReleaseDetail /> },
       { path: "blogs", element: <Blogs /> },
       { path: "blogs/:slug", element: <BlogDetail /> },
       { path: "about-us", element: <About /> },
@@ -121,4 +122,8 @@ export const router = createBrowserRouter([
   },
   ...adminRoutes,
   ...packageManagerRoutes,
+  {
+    element: <MainLayout />,
+    children: [{ path: "*", element: <NotFound /> }],
+  },
 ]);

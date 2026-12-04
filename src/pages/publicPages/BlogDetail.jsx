@@ -1,4 +1,5 @@
 import { useMemo, useEffect } from "react";
+import NotFound from "./NotFound";
 import { useParams, Link } from "react-router-dom";
 import {
   Calendar,
@@ -38,19 +39,7 @@ const BlogDetail = () => {
   }, [post]);
 
   if (!post) {
-    return (
-      <div className="flex min-h-[60vh] flex-col items-center justify-center px-4 text-center">
-        <h1 className="text-2xl font-bold text-fg">Article Not Found</h1>
-        <p className="mt-2 text-sm text-muted">The blog post you requested could not be located.</p>
-        <Link
-          to="/blogs"
-          className="mt-4 inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-xs font-semibold text-white hover:bg-primary-light transition-colors"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          <span>Back to All Blogs</span>
-        </Link>
-      </div>
-    );
+    return <NotFound />;
   }
 
   return (

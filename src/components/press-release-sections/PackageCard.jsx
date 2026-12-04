@@ -56,7 +56,7 @@ const PackageCard = ({ pkg }) => (
 
       <div className="grid grid-cols-2 gap-2">
         <Link
-          to={`/press-release/package/${pkg.slug}`}
+          to={`/pr-services/package/${pkg.slug}`}
           className="rounded-lg border border-border py-2 text-center text-sm font-semibold text-fg transition hover:bg-gray-50"
         >
           View details

@@ -2,6 +2,7 @@ import { lazy, Suspense } from "react";
 import { Loader2, Clock } from "lucide-react";
 import ProtectedRoute from "./ProtectedRoute";
 import PageHeader from "../components/admin/layout/PageHeader";
+import AdminCategoryListing from "../pages/admin/AdminCategoryListing";
 
 // Lazy-loaded Admin Layout and Pages to keep public bundle light
 const AdminLayout = lazy(() => import("../layouts/AdminLayout"));
@@ -117,6 +118,14 @@ export const adminRoutes = [
                 <AdminInHouseWebsites />
               </Suspense>
             ),
+          },
+          {
+            path: "categories",
+            element: (
+              <Suspense fallback={<AdminLoadingFallback />}>
+                <AdminCategoryListing />
+              </Suspense>
+            )
           },
           {
             path: "orders",

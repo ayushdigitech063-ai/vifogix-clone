@@ -57,6 +57,7 @@ const AddWebsite = () => {
   const [subCategoriesLoading, setSubCategoriesLoading] = useState(false);
   const [customCategory, setCustomCategory] = useState("");
   const [customSubCategory, setCustomSubCategory] = useState("");
+  const [showCustomSubInput, setShowCustomSubInput] = useState(false);
 
   // Bulk CSV Upload State
   const [csvFile, setCsvFile] = useState(null);
@@ -223,6 +224,7 @@ const AddWebsite = () => {
     if (name === "category") {
       setCustomCategory("");
       setCustomSubCategory("");
+      setShowCustomSubInput(false);
       setErrors((prev) => ({
         ...prev,
         customCategory: "",
@@ -252,13 +254,17 @@ const AddWebsite = () => {
 
   const validate = () => {
     const isCustom = form.category === "Custom";
+    const mergedSubs =
+      !isCustom && showCustomSubInput && customSubCategory.trim()
+        ? Array.from(new Set([...form.subCategories, customSubCategory.trim()]))
+        : form.subCategories;
     const dataToValidate = isCustom
       ? {
           ...form,
           category: customCategory.trim(),
           subCategories: customSubCategory.trim() ? [customSubCategory.trim()] : [],
         }
-      : form;
+      : { ...form, subCategories: mergedSubs };
     const result = addWebsiteSchema.safeParse(dataToValidate);
     if (result.success) return {};
 
@@ -506,12 +512,16 @@ const AddWebsite = () => {
     try {
       // Build clean payload matching Mongoose schema
       const isCustom = form.category === "Custom";
+      const finalSubCategories =
+        !isCustom && showCustomSubInput && customSubCategory.trim()
+          ? Array.from(new Set([...form.subCategories, customSubCategory.trim()]))
+          : form.subCategories;
       const payload = {
         ...(isCustom ? { isCustomCategory: true } : {}),
         // sellerId: user?._id || user?.id,
         domain: form.domain,
         category: isCustom ? customCategory.trim() : form.category,
-        subCategories: isCustom ? [customSubCategory.trim()] : form.subCategories,
+        subCategories: isCustom ? [customSubCategory.trim()] : finalSubCategories,
         country: form.country.trim(),
         language: form.language || "English",
         mozDA: form.mozDA !== "" ? Number(form.mozDA) : null,
@@ -915,7 +925,9 @@ const AddWebsite = () => {
                       id="subCategories"
                       value=""
                       onChange={(e) => {
-                        if (e.target.value) {
+                        if (e.target.value === "Custom") {
+                          setShowCustomSubInput(true);
+                        } else if (e.target.value) {
                           handleSubCategoryToggle(e.target.value);
                         }
                       }}
@@ -929,8 +941,41 @@ const AddWebsite = () => {
                             + {sub}
                           </option>
                         ))}
+                      <option value="Custom">+ Custom</option>
                     </select>
                   </div>
+
+                  {showCustomSubInput && (
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="text"
+                        value={customSubCategory}
+                        onChange={(e) => {
+                          setCustomSubCategory(e.target.value);
+                          if (errors.subCategories) {
+                            setErrors((prev) => ({ ...prev, subCategories: "" }));
+                          }
+                        }}
+                        placeholder="Enter custom subcategory"
+                        className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-sm font-medium text-fg outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const trimmed = customSubCategory.trim();
+                          if (!trimmed) return;
+                          if (!form.subCategories.includes(trimmed)) {
+                            handleSubCategoryToggle(trimmed);
+                          }
+                          setCustomSubCategory("");
+                          setShowCustomSubInput(false);
+                        }}
+                        className="shrink-0 rounded-xl bg-primary px-3.5 py-2 text-xs font-semibold text-white hover:opacity-90 cursor-pointer"
+                      >
+                        Add
+                      </button>
+                    </div>
+                  )}
 
                   {/* Selected Subcategory Tags/Chips */}
                   {form.subCategories.length > 0 && (

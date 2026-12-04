@@ -10,6 +10,7 @@
   import { getMyWishlistedIds } from "../../services/wishlistService";
   import { useAuth } from "../../hooks/useAuth";
   import { useParams, useNavigate } from "react-router-dom";
+import NotFound from "../../pages/publicPages/NotFound";
 
   const SORTS = {
     "best-selling": {
@@ -42,6 +43,7 @@
     const [activeCategory, setActiveCategory] = useState("All");
     const [activeSubCategory, setActiveSubCategory] = useState("All");
     const [isResolvingUrl, setIsResolvingUrl] = useState(Boolean(category));
+    const [urlNotFound, setUrlNotFound] = useState(false);
     const [sort, setSort] = useState("best-selling");
 
     // API state for categories and subcategories
@@ -101,6 +103,7 @@
                   setIsResolvingUrl(false);
                 }
               } else {
+                setUrlNotFound(true);
                 setIsResolvingUrl(false);
               }
             }
@@ -135,6 +138,8 @@
               const matchedSub = subs.find((s) => toSlug(s) === toSlug(decodeURIComponent(subcategory)));
               if (matchedSub) {
                 setActiveSubCategory(matchedSub);
+              } else {
+                setUrlNotFound(true);
               }
             }
           }
@@ -217,7 +222,7 @@
       setActiveSubCategory("All");
       if (!cat || cat === "All") {
         setSubCategoriesList([]);
-        navigate("/guest-posting-services");
+        navigate("/guest-post-services");
       return;
       }
       const categorySlug = cat
@@ -225,7 +230,7 @@
       .trim()
       .replace(/\s+/g, "-");
 
-    navigate(`/guest-posting-services/${categorySlug}`);
+    navigate(`/guest-post-services/${categorySlug}`);
     };
 
     const handleSubCategorySelect = (sub) => {
@@ -238,7 +243,7 @@
       .replace(/\s+/g, "-");
 
     if (!sub || sub === "All") {
-      navigate(`/guest-posting-services/${categorySlug}`);
+      navigate(`/guest-post-services/${categorySlug}`);
       return;
     }
 
@@ -248,7 +253,7 @@
       .replace(/\s+/g, "-");
 
     navigate(
-      `/guest-posting-services/${categorySlug}/${subcategorySlug}`
+      `/guest-post-services/${categorySlug}/${subcategorySlug}`
     );
   }
 
@@ -265,6 +270,10 @@
 
       return [...list].sort(SORTS[sort]?.fn || (() => 0));
     }, [sourceWebsites, activeSubCategory, sort]);
+
+    if (urlNotFound) {
+      return <NotFound />;
+    }
 
     return (
       <section id="websites" className="bg-white py-12 md:py-16">
