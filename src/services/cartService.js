@@ -49,11 +49,9 @@ export const addToCart = async (payload) => {
  * @param {string} itemId
  * @returns {Promise<Object>}
  */
-export const deleteMyCartItem = async (itemId, buyerId) => {
+export const deleteMyCartItem = async (itemId) => {
   try {
-    const { data } = await api.delete(`/v1/cart/items/${itemId}`, {
-      data: buyerId ? { buyerId } : undefined,
-    });
+    const { data } = await api.delete(`/v1/cart/items/${itemId}`);
     return data;
   } catch (error) {
     throw toError(error, "Failed to remove item from cart.");

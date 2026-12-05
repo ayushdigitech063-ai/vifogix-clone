@@ -34,82 +34,60 @@ const DetailHero = ({ site }) => {
   };
 
   return (
-    <section className="relative overflow-hidden bg-gradient-to-r from-navy-800 via-navy-900 to-navy-950 py-8 text-white sm:pt-10 sm:pb-20 md:pt-14 md:pb-24">
-      {/* Subtle dot grid */}
-      {/* <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 opacity-20"
-        style={{
-          backgroundImage: "radial-gradient(rgba(255,255,255,0.6) 1px, transparent 1px)",
-          backgroundSize: "24px 24px",
-          maskImage: "radial-gradient(ellipse at center, black 25%, transparent 75%)",
-          WebkitMaskImage: "radial-gradient(ellipse at center, black 25%, transparent 75%)",
-        }}
-      /> */}
-
-      {/* Two soft blurred glows */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-accent-yellow/10 blur-3xl"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -bottom-32 -left-24 h-80 w-80 rounded-full bg-primary/20 blur-3xl"
-      />
-
-      <div className="relative z-10 mx-auto max-w-7xl px-4">
+    <section className="border-b border-[#E2E8F0] bg-white py-6 text-[#172033] sm:py-8">
+      <div className="mx-auto max-w-7xl px-4">
         {/* Breadcrumb */}
         <nav
           aria-label="Breadcrumb"
-          className="mb-6 flex items-center gap-1.5 text-xs text-muted/70 md:text-sm"
+          className="mb-4 flex items-center gap-1.5 text-xs text-[#64748B] md:text-sm"
         >
-          <Link to="/" className="transition-colors hover:text-white">
+          <Link to="/" className="transition-colors hover:text-[#2056B5]">
             Home
           </Link>
           <span>/</span>
-          <Link to="/marketplace" className="transition-colors hover:text-white">
+          <Link to="/marketplace" className="transition-colors hover:text-[#2056B5]">
             Marketplace
           </Link>
           <span>/</span>
-          <span className="truncate font-medium text-white">{domain}</span>
+          <span className="truncate font-medium text-[#172033]">{domain}</span>
         </nav>
 
-        {/* Hero main row */}
-        <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
+        {/* Header main row */}
+        <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
           {/* Left info */}
           <div className="flex items-start gap-3.5 sm:gap-4 md:items-center md:gap-5">
             {/* Favicon tile with first-letter fallback */}
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-white/20 bg-white p-2 shadow-lg sm:h-16 sm:w-16 sm:rounded-2xl">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-[#E2E8F0] bg-[#F5F7FB] p-2 shadow-xs sm:h-14 sm:w-14 sm:rounded-2xl">
               {!imgFailed ? (
                 <img
                   src={`https://www.google.com/s2/favicons?domain=${domain}&sz=128`}
                   alt={`${domain} icon`}
-                  className="h-8 w-8 object-contain sm:h-10 sm:w-10"
+                  className="h-8 w-8 object-contain sm:h-9 sm:w-9"
                   onError={() => setImgFailed(true)}
                 />
               ) : (
-                <span className="text-xl font-black text-primary sm:text-2xl">{firstLetter}</span>
+                <span className="text-xl font-black text-[#2056B5] sm:text-2xl">{firstLetter}</span>
               )}
             </div>
 
             <div className="min-w-0 flex-1">
-              <div className="flex flex-wrap items-center gap-2">
-                <h1 className="break-all text-xl font-bold tracking-tight text-white sm:break-normal sm:text-3xl md:text-4xl">
+              <div className="flex flex-wrap items-center gap-2.5">
+                <h1 className="break-all text-xl font-bold tracking-tight text-[#111D38] sm:break-normal sm:text-2xl md:text-3xl">
                   {domain}
                 </h1>
                 {site.country && (
-                  <span className="inline-flex items-center rounded-full bg-white/10 px-2.5 py-0.5 text-xs font-medium text-gray-300">
+                  <span className="inline-flex items-center rounded-full border border-[#E2E8F0] bg-[#F5F7FB] px-2.5 py-0.5 text-xs font-medium text-[#64748B]">
                     {site.country}
                   </span>
                 )}
               </div>
 
               {/* Category chips */}
-              <div className="mt-2.5 flex flex-wrap items-center gap-2">
+              <div className="mt-2 flex flex-wrap items-center gap-2">
                 {categories.map((cat) => (
                   <span
                     key={cat}
-                    className="rounded-full border border-white/10 bg-white/10 px-3 py-1 text-xs font-medium text-gray-200 backdrop-blur-xs"
+                    className="rounded-full bg-[#EAF1FF] px-3 py-0.5 text-xs font-semibold text-[#2056B5]"
                   >
                     {cat}
                   </span>
@@ -118,16 +96,16 @@ const DetailHero = ({ site }) => {
             </div>
           </div>
 
-          {/* Right ghost buttons (Save & Share) */}
+          {/* Right action buttons (Save & Share) */}
           <div className="flex items-center gap-2.5 self-start md:self-center">
             <button
               type="button"
               onClick={() => setSaved((prev) => !prev)}
               aria-label={saved ? "Remove from saved" : "Save website"}
-              className={`inline-flex items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-semibold backdrop-blur-sm transition ${
+              className={`inline-flex items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-semibold transition cursor-pointer ${
                 saved
-                  ? "border-accent-red/50 bg-accent-red/20 text-accent-red"
-                  : "border-white/20 bg-white/5 text-white hover:bg-white/10"
+                  ? "border-rose-200 bg-rose-50 text-rose-600"
+                  : "border-[#E2E8F0] bg-white text-[#172033] hover:bg-[#F5F7FB]"
               }`}
             >
               <svg
@@ -150,7 +128,7 @@ const DetailHero = ({ site }) => {
                 type="button"
                 onClick={handleShare}
                 aria-label="Share website"
-                className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/5 px-3.5 py-2 text-xs font-semibold text-white backdrop-blur-sm transition hover:bg-white/10"
+                className="inline-flex items-center gap-2 rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-2 text-xs font-semibold text-[#172033] transition hover:bg-[#F5F7FB] cursor-pointer"
               >
                 <svg
                   className="h-4 w-4"
@@ -174,7 +152,7 @@ const DetailHero = ({ site }) => {
               {copied && (
                 <div
                   role="status"
-                  className="absolute right-0 top-full mt-2 rounded-lg bg-white px-2.5 py-1 text-[11px] font-semibold text-fg shadow-lg animate-fade-in"
+                  className="absolute right-0 top-full mt-2 rounded-lg border border-[#E2E8F0] bg-[#111D38] px-2.5 py-1 text-[11px] font-semibold text-white shadow-lg"
                 >
                   Link copied!
                 </div>

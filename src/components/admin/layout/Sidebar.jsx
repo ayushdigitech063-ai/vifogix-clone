@@ -121,7 +121,7 @@ const Sidebar = ({ isOpen, onClose }) => {
       </div>
 
       {/* Navigation Groups */}
-      <nav aria-label="Admin Navigation" className="flex-1 overflow-y-auto space-y-6 px-3 py-6">
+      <nav aria-label="Admin Navigation" className="flex-1 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden space-y-6 px-3 py-6">
         {adminNav.map((group) => (
           <div key={group.group}>
             <p className="px-3 text-[11px] font-bold uppercase tracking-wider text-gray-400">
@@ -154,7 +154,7 @@ const Sidebar = ({ isOpen, onClose }) => {
       </nav>
 
       {/* User & Logout section */}
-      <div className="shrink-0 border-t border-white/10 p-4">
+      {/* <div className="shrink-0 border-t border-white/10 p-4">
         <div className="flex items-center gap-3">
           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-white">
               A
@@ -175,7 +175,7 @@ const Sidebar = ({ isOpen, onClose }) => {
             <LogOut className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
-      </div>
+      </div> */}
     </div>
   );
 

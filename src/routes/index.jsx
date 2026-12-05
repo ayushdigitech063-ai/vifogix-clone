@@ -22,6 +22,7 @@ const LinkBuilding = lazy(() => import("../pages/publicPages/Linkbuilding"));
 const LinkBuildingPackageDetail = lazy(() => import("../components/linkbuilding-sections/PackageDetail"));
 const WebsiteDetail = lazy(() => import("../pages/publicPages/WebsiteDetail"));
 const NotFound = lazy(() => import("../pages/publicPages/NotFound"));
+const InHouseSites = lazy(() => import("../pages/publicPages/InHouseSites"));
 const PressReleaseDetail = lazy(() => import("../pages/publicPages/PressReleaseDetail"));
 const BlogDetail = lazy(() => import("../pages/publicPages/BlogDetail"));
 const Wishlist = lazy(() => import("../pages/publicPages/Wishlist"));
@@ -55,6 +56,7 @@ export const router = createBrowserRouter([
       { path: "marketplace", element: <Marketplace /> },
       { path: "marketplace/:category", element: <Marketplace /> },
       { path: "marketplace/:category/:subcategory", element: <Marketplace /> },
+      { path: "in-house-sites", element: <InHouseSites /> },
       { path: "website/:slug", element: <WebsiteDetail /> },
       { path: "link-building-services", element: <LinkBuilding /> },
       { path: "link-building-services/:slug", element: <LinkBuildingPackageDetail /> },
