@@ -137,25 +137,24 @@ const WebsiteDetail = () => {
   const related = getRelatedWebsites(websites, site, 3);
 
   return (
-    <main className="overflow-x-hidden bg-cream pb-24 font-sans lg:pb-0">
-      {/* Hero section */}
+    <main className="overflow-x-hidden bg-[#F5F7FB] pb-24 font-sans text-[#172033] lg:pb-0">
+      {/* Compact Website Header */}
       <DetailHero site={site} />
 
-      {/* Metrics strip overlapping hero */}
-      {/* Two-column layout */}
-      <div className="mx-auto max-w-7xl px-4 py-6 sm:py-10 md:py-14">
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-3 lg:gap-8">
-          {/* Left content (2/3) */}
-          <div className="min-w-0 space-y-5 sm:space-y-6 lg:col-span-2">
-            {(site.thumbnail) && (
-              <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
+      {/* Two-column Split-Screen Layout */}
+      <div className="mx-auto max-w-7xl px-4 py-6 sm:py-8 md:py-10">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-8">
+          {/* Left content (~68%) */}
+          <div className="min-w-0 space-y-6 lg:col-span-8">
+            {site.thumbnail && (
+              <div className="overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white p-2 shadow-xs">
                 <img
                   src={site.thumbnail}
                   alt={site.title || site.domain || "Website preview"}
-                  className="h-56 w-full object-cover sm:h-72"
+                  className="h-56 w-full rounded-xl object-cover sm:h-80"
                 />
               </div>
-            )} 
+            )}
             <SectionTabs />
             <AboutSite site={site} detail={detail} />
             <MetricsStrip site={site} />
@@ -165,15 +164,17 @@ const WebsiteDetail = () => {
             <WebsiteFaq detail={detail} />
           </div>
 
-          {/* Right sticky order card (1/3) */}
-          <div className="min-w-0 lg:col-span-1">
+          {/* Right sticky purchase card (~32%) */}
+          <div className="min-w-0 lg:col-span-4 lg:sticky lg:top-24 lg:self-start">
             <OrderCard site={site} />
           </div>
         </div>
       </div>
 
       {/* Related websites section */}
-      <RelatedWebsites websites={related} />
+      <div className="border-t border-[#E2E8F0] bg-white">
+        <RelatedWebsites websites={related} />
+      </div>
 
       {/* Fixed bottom order bar on mobile */}
       <MobileOrderBar site={site} />

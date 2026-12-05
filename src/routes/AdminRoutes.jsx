@@ -1,8 +1,11 @@
-import { lazy, Suspense } from "react";
+﻿import { lazy, Suspense } from "react";
 import { Loader2, Clock } from "lucide-react";
 import ProtectedRoute from "./ProtectedRoute";
 import PageHeader from "../components/admin/layout/PageHeader";
 import AdminCategoryListing from "../pages/admin/AdminCategoryListing";
+import AdminLanguageListing from "../pages/admin/AdminLanguageListing";
+import AdminCountryListing from "../pages/admin/AdminCountryListing";
+import AdminWebsiteEnquiryListing from "../pages/admin/AdminWebsiteEnquiryListing";
 
 // Lazy-loaded Admin Layout and Pages to keep public bundle light
 const AdminLayout = lazy(() => import("../layouts/AdminLayout"));
@@ -88,6 +91,14 @@ export const adminRoutes = [
             ),
           },
           {
+            path: "duplicate-website-enquiries",
+            element: (
+              <Suspense fallback={<AdminLoadingFallback />}>
+                <AdminWebsiteEnquiryListing />
+              </Suspense>
+            ),
+          },
+          {
             path: "websites/:websiteSlug",
             element: (
               <Suspense fallback={<AdminLoadingFallback />}>
@@ -125,7 +136,23 @@ export const adminRoutes = [
               <Suspense fallback={<AdminLoadingFallback />}>
                 <AdminCategoryListing />
               </Suspense>
-            )
+            ),
+          },
+          {
+            path: "languages",
+            element: (
+              <Suspense fallback={<AdminLoadingFallback />}>
+                <AdminLanguageListing />
+              </Suspense>
+            ),
+          },
+          {
+            path: "website-enquiries", element: (<Suspense fallback={<AdminLoadingFallback />}><AdminWebsiteEnquiryListing /></Suspense>) }, { path: "countries",
+            element: (
+              <Suspense fallback={<AdminLoadingFallback />}>
+                <AdminCountryListing />
+              </Suspense>
+            ),
           },
           {
             path: "orders",
@@ -173,3 +200,5 @@ export const adminRoutes = [
     ],
   },
 ];
+
+

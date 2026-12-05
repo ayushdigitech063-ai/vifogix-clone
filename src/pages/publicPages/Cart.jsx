@@ -17,7 +17,7 @@ const mapCartItem = (item, idx) => {
   const site = item.website || item.websiteId || {};
   const domain = site.domain || item.domain || item.url || "";
   return {
-    id: item._id || item.id || site._id || `cart-${idx}`,
+    id: item._id || item.itemId || item.cartItemId || item.id || site._id || `cart-${idx}`,
     websiteName: item.websiteName || site.domain || domain || "Website",
     url: domain,
     serviceType: item.serviceType || "Guest Post Placement",
@@ -62,10 +62,7 @@ const Cart = () => {
 
   const removeItem = async (id) => {
     try {
-      const buyerId = user?._id || user?.id;
-      const payload = { buyerId, itemId: id };
-      console.log("Removing item with payload:", payload);
-      const res = await deleteMyCartItem(payload.itemId, payload.buyerId);
+      const res = await deleteMyCartItem(id);
       const rawItems =
         res?.data?.items ||
         res?.data?.cart?.items ||

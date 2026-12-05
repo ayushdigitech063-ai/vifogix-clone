@@ -8,10 +8,13 @@ export const adminNav = [
     items: [
       { label: "Blogs", href: "/admin/blogs", icon: "blogs" },
       { label: "Websites", href: "/admin/websites", icon: "globe" },
+      { label: "Duplicate Website Enquiries", href: "/admin/duplicate-website-enquiries", icon: "mail" },
       { label: "Press Release", href: "/admin/press-releases", icon: "newspaper" },
       { label: "Packages", href: "/admin/packages", icon: "package" },
       { label: "In House Websites", href: "/admin/in-house-websites", icon: "building" },
-      { label: "Categories", href: "/admin/categories", icon: "building" }
+      { label: "Categories", href: "/admin/categories", icon: "building" },
+      { label: "Languages", href: "/admin/languages", icon: "globe" },
+      { label: "Countries", href: "/admin/countries", icon: "globe" },
     ],
   },
   {

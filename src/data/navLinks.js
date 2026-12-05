@@ -1,5 +1,6 @@
 export const navLinks = [
   { label: "Marketplace", href: "/marketplace" },
+  { label: "In House Sites", href: "/in-house-sites" },
   { label: "Link Building", href: "/link-building-services" },
   { label: "Guest Post Services", href: "/guest-post-services" },
   { label: "PR Services", href: "/pr-services" },
