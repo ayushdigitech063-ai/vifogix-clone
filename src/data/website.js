@@ -15,7 +15,6 @@ export const defaultWebsiteDetail = {
       "Zero plagiarism with verifiable sources",
     ],
     notAllowed: [
-      "Adult, gambling, casino, or betting topics",
       "Illegal, deceptive, or restricted industries",
       "Purely AI-spun, low-effort, or duplicated copy",
       "Overly promotional press-style pitches without reader value",

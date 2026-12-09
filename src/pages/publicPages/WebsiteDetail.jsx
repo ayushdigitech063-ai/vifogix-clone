@@ -157,10 +157,10 @@ const WebsiteDetail = () => {
             )}
             <SectionTabs />
             <AboutSite site={site} detail={detail} />
-            <MetricsStrip site={site} />
+            {/* <MetricsStrip site={site} /> */}
             <MetricsBreakdown site={site} />
             <PublishingDetails site={site} detail={detail} />
-            <Guidelines detail={detail} />
+            <Guidelines site={site} detail={detail} />
             <WebsiteFaq detail={detail} />
           </div>
 

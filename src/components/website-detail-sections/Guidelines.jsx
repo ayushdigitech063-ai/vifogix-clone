@@ -1,6 +1,11 @@
-const Guidelines = ({ detail }) => {
+const Guidelines = ({ site, detail }) => {
   const allowed = detail.guidelines?.allowed || [];
   const notAllowed = detail.guidelines?.notAllowed || [];
+  const acceptedTopics = [
+    site?.allowAdult && "Adult",
+    site?.allowGambling && "Gambling",
+    site?.allowCasinoBetting && "Casino / Betting",
+  ].filter(Boolean);
 
   return (
     <section id="guidelines" className="scroll-mt-36 space-y-6">
@@ -11,6 +16,12 @@ const Guidelines = ({ detail }) => {
             Content guidelines
           </h2>
         </div>
+          {acceptedTopics.length > 0 && (
+          <div className="mt-5 rounded-xl border border-amber-200 bg-amber-50/70 px-4 py-3 text-xs text-amber-900">
+            <span className="font-semibold">Disclaimer:</span> This publisher accepts{" "}
+            <span className="font-semibold">{acceptedTopics.join(", ")}</span> topics.
+          </div>
+        )}
 
         <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2">
           {/* Allowed card */}
@@ -61,6 +72,7 @@ const Guidelines = ({ detail }) => {
             </ul>
           </div>
         </div>
+
       </div>
     </section>
   );

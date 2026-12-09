@@ -1,3 +1,4 @@
+﻿import DuplicateWebsiteForm from "./DuplicateWebsiteForm";
 import { useState, useRef, useEffect } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import {
@@ -23,6 +24,9 @@ import {
   uploadBulkCsv,
   getMainCategories,
   getSubCategoriesByCategory,
+  getLanguagesDropdown,
+  getCountriesDropdown,
+  checkDomainStats,
   getMyWebsiteDetails,
   updateMyListing,
 } from "../../services/websiteService";
@@ -47,6 +51,8 @@ const AddWebsite = () => {
   const isEditMode = Boolean(slug);
 
   const [loading, setLoading] = useState(false);
+  const [isDuplicateDomain, setIsDuplicateDomain] = useState(false);
+  const [duplicateSlug, setDuplicateSlug] = useState("");
   const [initialLoading, setInitialLoading] = useState(isEditMode);
   const [initialForm, setInitialForm] = useState(null);
   const [errors, setErrors] = useState({});
@@ -55,6 +61,8 @@ const AddWebsite = () => {
   const [categoriesLoading, setCategoriesLoading] = useState(false);
   const [subCategoriesList, setSubCategoriesList] = useState([]);
   const [subCategoriesLoading, setSubCategoriesLoading] = useState(false);
+  const [languagesList, setLanguagesList] = useState([]);
+  const [countriesList, setCountriesList] = useState([]);
   const [customCategory, setCustomCategory] = useState("");
   const [customSubCategory, setCustomSubCategory] = useState("");
   const [showCustomSubInput, setShowCustomSubInput] = useState(false);
@@ -70,6 +78,12 @@ const AddWebsite = () => {
     domain: "",
     category: "",
     subCategories: [],
+    countries: [],
+    languages: [],
+    description: "",
+    adult: false,
+    gambling: false,
+    casinoOrBetting: false,
     country: "",
     language: "English",
     // Metrics (can be null/empty)
@@ -116,6 +130,16 @@ const AddWebsite = () => {
     };
 
     fetchCategories();
+    getLanguagesDropdown()
+      .then((langs) => {
+        if (mounted && Array.isArray(langs)) setLanguagesList(langs);
+      })
+      .catch(() => {});
+    getCountriesDropdown()
+      .then((countries) => {
+        if (mounted && Array.isArray(countries)) setCountriesList(countries);
+      })
+      .catch(() => {});
     return () => {
       mounted = false;
     };
@@ -140,6 +164,20 @@ const AddWebsite = () => {
             domain: site.domain || "",
             category: site.category || "",
             subCategories: Array.isArray(site.subCategories) ? site.subCategories : [],
+            countries: Array.isArray(site.countries)
+              ? site.countries
+              : site.country
+              ? [site.country]
+              : [],
+            languages: Array.isArray(site.languages)
+              ? site.languages
+              : site.language
+              ? [site.language]
+              : [],
+            description: site.description || "",
+            adult: Boolean(site.adult),
+            gambling: Boolean(site.gambling),
+            casinoOrBetting: Boolean(site.casinoOrBetting),
             country: site.country || "",
             language: site.language || "English",
             mozDA: site.mozDA ?? "",
@@ -208,12 +246,40 @@ const AddWebsite = () => {
     };
   }, [form.category, toast]);
 
+  const handleDomainBlur = async () => {
+    if (isEditMode) return;
+    const raw = form.domain?.trim();
+    if (!raw) return;
+    try {
+      const res = await checkDomainStats(raw);
+      const slug =
+        res?.data?.
+           existingWebsite?.slug ||
+        res?.slug ||
+        res?.data?.website?.slug ||
+        res?.website?.slug ||
+        "";
+      setDuplicateSlug(slug);
+      console.log("Duplicate check result:", slug);
+      setIsDuplicateDomain(true);
+    } catch {
+      // ignore check error
+    }
+  };
+
   const handleChange = (e) => {
-    const { name, value, type } = e.target;
+    const { name, value, type, checked } = e.target;
     setForm((prev) => {
       const updated = {
         ...prev,
-        [name]: type === "number" ? (value === "" ? "" : Number(value)) : value,
+        [name]:
+          type === "checkbox"
+            ? checked
+            : type === "number"
+            ? value === ""
+              ? ""
+              : Number(value)
+            : value,
       };
       // Reset subcategories if category changes
       if (name === "category" && value !== prev.category) {
@@ -252,6 +318,32 @@ const AddWebsite = () => {
     }
   };
 
+  const handleCountryToggle = (c) => {
+    setForm((prev) => {
+      const exists = prev.countries.includes(c);
+      const updated = exists
+        ? prev.countries.filter((item) => item !== c)
+        : [...prev.countries, c];
+      return { ...prev, countries: updated };
+    });
+    if (errors.country || errors.countries) {
+      setErrors((prev) => ({ ...prev, country: "", countries: "" }));
+    }
+  };
+
+  const handleLanguageToggle = (lang) => {
+    setForm((prev) => {
+      const exists = prev.languages.includes(lang);
+      const updated = exists
+        ? prev.languages.filter((item) => item !== lang)
+        : [...prev.languages, lang];
+      return { ...prev, languages: updated };
+    });
+    if (errors.language || errors.languages) {
+      setErrors((prev) => ({ ...prev, language: "", languages: "" }));
+    }
+  };
+
   const validate = () => {
     const isCustom = form.category === "Custom";
     const mergedSubs =
@@ -263,8 +355,15 @@ const AddWebsite = () => {
           ...form,
           category: customCategory.trim(),
           subCategories: customSubCategory.trim() ? [customSubCategory.trim()] : [],
+          countries: form.countries,
+          languages: form.languages,
         }
-      : { ...form, subCategories: mergedSubs };
+      : {
+          ...form,
+          subCategories: mergedSubs,
+          countries: form.countries,
+          languages: form.languages,
+        };
     const result = addWebsiteSchema.safeParse(dataToValidate);
     if (result.success) return {};
 
@@ -273,6 +372,8 @@ const AddWebsite = () => {
     for (const [key, msgs] of Object.entries(fieldErrors)) {
       if (msgs && msgs[0]) next[key] = msgs[0];
     }
+    if (next.countries && !next.country) next.country = next.countries;
+    if (next.languages && !next.language) next.language = next.languages;
     if (isCustom) {
       if (!customCategory.trim()) {
         next.customCategory = next.category || "Custom category is required.";
@@ -522,8 +623,12 @@ const AddWebsite = () => {
         domain: form.domain,
         category: isCustom ? customCategory.trim() : form.category,
         subCategories: isCustom ? [customSubCategory.trim()] : finalSubCategories,
-        country: form.country.trim(),
-        language: form.language || "English",
+        countries: form.countries,
+        description: form.description?.trim() || null,
+        allowAdult: Boolean(form.adult),
+        allowGambling: Boolean(form.gambling),
+        allowCasinoBetting: Boolean(form.casinoOrBetting),
+        languages: form.languages,
         mozDA: form.mozDA !== "" ? Number(form.mozDA) : null,
         ahrefsDR: form.ahrefsDR !== "" ? Number(form.ahrefsDR) : null,
         semrushAS: form.semrushAS !== "" ? Number(form.semrushAS) : null,
@@ -531,6 +636,10 @@ const AddWebsite = () => {
         domainAge: form.domainAge.trim() || null,
         price: Number(form.price),
         contentWritingPrice: Number(form.contentWritingPrice || 0),
+        linkInsertionPrice:
+          form.linkInsertionPrice !== "" && form.linkInsertionPrice !== null
+            ? Number(form.linkInsertionPrice)
+            : null,
         turnaroundDays: Number(form.turnaroundDays) || 3,
         maxLinksAllowed: Number(form.maxLinksAllowed) || 2,
         linkType: form.linkType || "DoFollow",
@@ -547,7 +656,11 @@ const AddWebsite = () => {
       toast.success("Website submitted for verification successfully!");
       navigate("/publisher-dashboard");
     } catch (err) {
-      toast.error(err.message || "Failed to submit website. Please try again.");
+      const msg = err.message || "Failed to submit website. Please try again.";
+      if (err.status === 409 || /already exists|duplicate/i.test(msg)) {
+        setIsDuplicateDomain(true);
+      }
+      toast.error(msg);
     } finally {
       setLoading(false);
     }
@@ -635,7 +748,7 @@ const AddWebsite = () => {
               </span>
               <span className="text-[11px] text-muted mt-0.5">
                 {csvFile
-                  ? `${(csvFile.size / 1024).toFixed(1)} KB — ready to upload`
+                  ? `${(csvFile.size / 1024).toFixed(1)} KB ready to upload`
                   : "Supports .csv up to 10MB (Required headers: domain, country, price)"}
               </span>
               <input
@@ -721,7 +834,7 @@ const AddWebsite = () => {
                 <p className="font-semibold text-muted text-[11px]">Row Error Details:</p>
                 {csvResult.errors.map((errItem, idx) => (
                   <div key={idx} className="text-[11px] text-accent-red flex items-start gap-1.5">
-                    <span>•</span>
+                    <span></span>
                     <span>
                       {errItem.row ? `Row ${errItem.row}` : errItem.domain ? errItem.domain : "Row"}:{" "}
                       {typeof errItem.errors === "object"
@@ -747,6 +860,17 @@ const AddWebsite = () => {
       </>
       )}
 
+      {isDuplicateDomain ? (
+        <DuplicateWebsiteForm
+          domain={form.domain}
+          slug={duplicateSlug}
+          onCancel={() => {
+            setIsDuplicateDomain(false);
+            setDuplicateSlug("");
+          }}
+          onSubmitSuccess={() => navigate("/publisher-dashboard/websites")}
+        />
+      ) : (
       <form onSubmit={handleSubmit} noValidate className="space-y-6">
         {/* 1. Basic Domain Information */}
         <div className="rounded-2xl border border-border bg-surface p-6 shadow-xs space-y-5">
@@ -776,6 +900,7 @@ const AddWebsite = () => {
                   type="text"
                   placeholder="e.g. techradar.com"
                   value={form.domain}
+                onBlur={handleDomainBlur}
                   onChange={handleChange}
                   className={`w-full rounded-xl border bg-surface px-4 py-2.5 text-sm text-fg outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20 ${
                     errors.domain ? "border-accent-red" : "border-border"
@@ -1011,25 +1136,85 @@ const AddWebsite = () => {
               </div>
             )}
 
-            {/* Target Country */}
+            {/* Description */}
+            <div className="md:col-span-2">
+              <label
+                htmlFor="description"
+                className="block text-xs font-semibold text-fg mb-1.5"
+              >
+                Description
+              </label>
+              <textarea
+                id="description"
+                name="description"
+                rows={3}
+                value={form.description}
+                onChange={handleChange}
+                placeholder="Brief description about your website, audience, and editorial guidelines..."
+                className={`w-full rounded-xl border bg-surface px-3 py-2.5 text-sm font-medium text-fg outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20 ${
+                  errors.description ? "border-accent-red" : "border-border"
+                }`}
+              />
+              {errors.description && (
+                <p className="mt-1.5 flex items-center gap-1 text-xs text-accent-red font-medium">
+                  <AlertCircle className="h-3.5 w-3.5" />
+                  <span>{errors.description}</span>
+                </p>
+              )}
+            </div>
+
+           
+
+            {/* Target Countries */}
             <div>
               <label
                 htmlFor="country"
                 className="block text-xs font-semibold text-fg mb-1.5"
               >
-                Primary Country <span className="text-accent-red">*</span>
+                Countries <span className="text-accent-red">*</span>
               </label>
-              <input
+              <select
                 id="country"
-                name="country"
-                type="text"
-                placeholder="e.g. United States, Global, India"
-                value={form.country}
-                onChange={handleChange}
-                className={`w-full rounded-xl border bg-surface px-4 py-2.5 text-sm text-fg outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20 ${
+                value=""
+                onChange={(e) => {
+                  if (e.target.value) {
+                    handleCountryToggle(e.target.value);
+                  }
+                }}
+                className={`w-full rounded-xl border bg-surface px-3 py-2.5 text-sm font-medium text-fg outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20 ${
                   errors.country ? "border-accent-red" : "border-border"
                 }`}
-              />
+              >
+                <option value="">-- Add Country from list --</option>
+                {countriesList
+                  .map((c) => (typeof c === "string" ? c : c.name))
+                  .filter((label) => !form.countries.includes(label))
+                  .map((label) => (
+                    <option key={label} value={label}>
+                      + {label}
+                    </option>
+                  ))}
+              </select>
+              {form.countries.length > 0 && (
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  {form.countries.map((c) => (
+                    <span
+                      key={c}
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary"
+                    >
+                      {c}
+                      <button
+                        type="button"
+                        onClick={() => handleCountryToggle(c)}
+                        className="rounded-full p-0.5 hover:bg-primary/20 text-primary transition"
+                        aria-label={`Remove ${c}`}
+                      >
+                        <X className="h-3 w-3" />
+                      </button>
+                    </span>
+                  ))}
+                </div>
+              )}
               {errors.country && (
                 <p className="mt-1.5 flex items-center gap-1 text-xs text-accent-red font-medium">
                   <AlertCircle className="h-3.5 w-3.5" />
@@ -1038,27 +1223,62 @@ const AddWebsite = () => {
               )}
             </div>
 
-            {/* Language */}
+            {/* Languages */}
             <div>
               <label
                 htmlFor="language"
                 className="block text-xs font-semibold text-fg mb-1.5"
               >
-                Content Language
+                Content Languages <span className="text-accent-red">*</span>
               </label>
               <select
                 id="language"
-                name="language"
-                value={form.language}
-                onChange={handleChange}
-                className="w-full rounded-xl border border-border bg-surface px-3 py-2.5 text-sm font-medium text-fg outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20"
+                value=""
+                onChange={(e) => {
+                  if (e.target.value) {
+                    handleLanguageToggle(e.target.value);
+                  }
+                }}
+                className={`w-full rounded-xl border bg-surface px-3 py-2.5 text-sm font-medium text-fg outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20 ${
+                  errors.language ? "border-accent-red" : "border-border"
+                }`}
               >
-                {languages.map((lang) => (
-                  <option key={lang} value={lang}>
-                    {lang}
-                  </option>
-                ))}
+                <option value="">-- Add Language from list --</option>
+                {(languagesList.length > 0 ? languagesList : languages)
+                  .map((lang) => (typeof lang === "string" ? lang : lang.name))
+                  .filter((label) => !form.languages.includes(label))
+                  .map((label) => (
+                    <option key={label} value={label}>
+                      + {label}
+                    </option>
+                  ))}
               </select>
+              {form.languages.length > 0 && (
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  {form.languages.map((lang) => (
+                    <span
+                      key={lang}
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary"
+                    >
+                      {lang}
+                      <button
+                        type="button"
+                        onClick={() => handleLanguageToggle(lang)}
+                        className="rounded-full p-0.5 hover:bg-primary/20 text-primary transition"
+                        aria-label={`Remove ${lang}`}
+                      >
+                        <X className="h-3 w-3" />
+                      </button>
+                    </span>
+                  ))}
+                </div>
+              )}
+              {errors.language && (
+                <p className="mt-1.5 flex items-center gap-1 text-xs text-accent-red font-medium">
+                  <AlertCircle className="h-3.5 w-3.5" />
+                  <span>{errors.language}</span>
+                </p>
+              )}
             </div>
 
             {/* Sample Post URL */}
@@ -1087,6 +1307,45 @@ const AddWebsite = () => {
                 </p>
               )}
             </div>
+
+            {/* Allowed Sensitive Topics (Optional) */}
+            <div>
+              <span className="block text-xs font-semibold text-fg mb-2.5">
+                Accepted Topics (Optional)
+              </span>
+              <div className="flex flex-wrap gap-4 pt-1">
+                <label className="inline-flex items-center gap-2 text-xs font-medium text-fg cursor-pointer">
+                  <input
+                    type="checkbox"
+                    name="adult"
+                    checked={Boolean(form.adult)}
+                    onChange={handleChange}
+                    className="h-4 w-4 rounded border-border text-primary focus:ring-primary"
+                  />
+                  <span>Adult</span>
+                </label>
+                <label className="inline-flex items-center gap-2 text-xs font-medium text-fg cursor-pointer">
+                  <input
+                    type="checkbox"
+                    name="gambling"
+                    checked={Boolean(form.gambling)}
+                    onChange={handleChange}
+                    className="h-4 w-4 rounded border-border text-primary focus:ring-primary"
+                  />
+                  <span>Gambling</span>
+                </label>
+                <label className="inline-flex items-center gap-2 text-xs font-medium text-fg cursor-pointer">
+                  <input
+                    type="checkbox"
+                    name="casinoOrBetting"
+                    checked={Boolean(form.casinoOrBetting)}
+                    onChange={handleChange}
+                    className="h-4 w-4 rounded border-border text-primary focus:ring-primary"
+                  />
+                  <span>Casino or Betting Topics</span>
+                </label>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -1109,7 +1368,7 @@ const AddWebsite = () => {
                 htmlFor="mozDA"
                 className="block text-xs font-semibold text-fg mb-1.5"
               >
-                Moz DA (0–100)
+                Moz DA (0â€“100)
               </label>
               <input
                 id="mozDA"
@@ -1138,7 +1397,7 @@ const AddWebsite = () => {
                 htmlFor="ahrefsDR"
                 className="block text-xs font-semibold text-fg mb-1.5"
               >
-                Ahrefs DR (0–100)
+                Ahrefs DR (0â€“100)
               </label>
               <input
                 id="ahrefsDR"
@@ -1167,7 +1426,7 @@ const AddWebsite = () => {
                 htmlFor="semrushAS"
                 className="block text-xs font-semibold text-fg mb-1.5"
               >
-                Semrush AS (0–100)
+                Semrush AS (0â€“100)
               </label>
               <input
                 id="semrushAS"
@@ -1196,7 +1455,7 @@ const AddWebsite = () => {
                 htmlFor="monthlyTraffic"
                 className="block text-xs font-semibold text-fg mb-1.5"
               >
-                Monthly Traffic
+                Organic Monthly Traffic
               </label>
               <input
                 id="monthlyTraffic"
@@ -1293,7 +1552,7 @@ const AddWebsite = () => {
                 htmlFor="followedBacklinks"
                 className="block text-xs font-semibold text-fg mb-1.5"
               >
-               Followed Backlinks
+               Backlinks (Ahrefs)
               </label>
               <input
                 id="followedBacklinks"
@@ -1312,7 +1571,7 @@ const AddWebsite = () => {
                 htmlFor="noFollowedBacklinks"
                 className="block text-xs font-semibold text-fg mb-1.5"
               >
-               No-Followed Backlinks
+              Referring Domains (Ahrefs)
               </label>
               <input
                 id="noFollowedBacklinks"
@@ -1341,17 +1600,46 @@ const AddWebsite = () => {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            {/* Link Insertion Price */}
+            <div>
+              <label
+                htmlFor="linkInsertionPrice"
+                className="block text-xs font-semibold text-fg mb-1.5"
+              >
+                Link Insertion Price (â‚¹)
+              </label>
+              <input
+                id="linkInsertionPrice"
+                name="linkInsertionPrice"
+                type="number"
+                min="0"
+                step="0.01"
+                placeholder="e.g. 50"
+                value={form.linkInsertionPrice ?? ""}
+                onChange={handleChange}
+                className={`w-full rounded-xl border bg-surface px-4 py-2.5 text-sm text-fg outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20 ${
+                  errors.linkInsertionPrice ? "border-accent-red" : "border-border"
+                }`}
+              />
+              {errors.linkInsertionPrice && (
+                <p className="mt-1.5 flex items-center gap-1 text-xs text-accent-red font-medium">
+                  <AlertCircle className="h-3.5 w-3.5" />
+                  <span>{errors.linkInsertionPrice}</span>
+                </p>
+              )}
+            </div>
+
             {/* Guest Post Price */}
             <div>
               <label
                 htmlFor="price"
                 className="block text-xs font-semibold text-fg mb-1.5"
               >
-                Guest Post Publishing Price (₹) <span className="text-accent-red">*</span>
+                Guest Post Publishing Price (â‚¹) <span className="text-accent-red">*</span>
               </label>
               <div className="relative">
                 <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-muted text-sm font-semibold">
-                  ₹
+                  â‚¹
                 </span>
                 <input
                   id="price"
@@ -1381,11 +1669,11 @@ const AddWebsite = () => {
                 htmlFor="contentWritingPrice"
                 className="block text-xs font-semibold text-fg mb-1.5"
               >
-                Article Writing Addon Price (₹)
+                Article Writing Addon Price (â‚¹)
               </label>
               <div className="relative">
                 <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-muted text-sm font-semibold">
-                  ₹
+                  â‚¹
                 </span>
                 <input
                   id="contentWritingPrice"
@@ -1447,7 +1735,7 @@ const AddWebsite = () => {
                 htmlFor="maxLinksAllowed"
                 className="block text-xs font-semibold text-fg mb-1.5"
               >
-                Max Links Allowed (1–5)
+                Max Links Allowed (1â€“5)
               </label>
               <select
                 id="maxLinksAllowed"
@@ -1548,8 +1836,10 @@ const AddWebsite = () => {
           </button>
         </div>
       </form>
+      )}
     </div>
   );
 };
 
 export default AddWebsite;
+

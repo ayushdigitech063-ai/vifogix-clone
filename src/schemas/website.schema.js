@@ -14,6 +14,16 @@ const optionalNullableString = z
     .transform((val) => (val && val.length > 0 ? val : null));
 
     
+const deduplicatePreserveOrder = (arr) => {
+  const seen = new Set();
+  return arr.filter((item) => {
+    const key = item.toLowerCase();
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+};
+
 export const addWebsiteSchema = z.object({
   domain: z
     .string({ required_error: "Domain name is required." })
@@ -33,20 +43,81 @@ export const addWebsiteSchema = z.object({
       }
     ),
 
-  category: z.string({ required_error: "Category is required." }).trim().min(1, "Please select a category."),
+  category: z
+    .string({
+      error: "Category is required",
+      required_error: "Category is required",
+    })
+    .trim()
+    .min(2, "Category must be at least 2 characters long")
+    .max(80, "Category cannot exceed 80 characters"),
+
+  description: z
+    .string()
+    .trim()
+    .max(1000, "Description cannot exceed 1000 characters")
+    .optional()
+    .nullable()
+    .or(z.literal(""))
+    .transform((val) => (val === "" ? null : val)),
+
+  allowAdult: z.boolean().optional().default(false),
+   allowGambling: z.boolean().optional().default(false),
+      allowCasinoBetting: z.boolean().optional().default(false),
+
+  linkInsertionPrice: z
+    .union([
+      z.null(),
+      z.literal(""),
+      z.coerce.number().nonnegative("Link insertion price cannot be negative"),
+    ])
+    .optional()
+    .transform((val) => (val === "" ? null : val)),
 
   subCategories: z
-    .array(z.string().trim().min(1))
-    .min(1, "Please select at least 1 subcategory.")
-    .optional()
-    .default([]),
+    .array(
+      z
+        .string()
+        .trim()
+        .min(2, "Subcategory must be at least 2 characters long")
+        .max(80, "Subcategory cannot exceed 80 characters"),
+      {
+        error: "Subcategories must be a list of strings",
+        required_error: "At least 1 subcategory is required",
+      }
+    )
+    .min(1, "Please select or enter at least 1 subcategory")
+    .transform(deduplicatePreserveOrder),
 
-  country: z
-    .string({ required_error: "Target country is required." })
-    .trim()
-    .min(1, "Target country is required."),
+  countries: z
+    .array(
+      z
+        .string()
+        .trim()
+        .min(2, "Country name must be at least 2 characters long")
+        .max(80, "Country name cannot exceed 80 characters"),
+      {
+        error: "Countries must be a list of strings",
+        required_error: "At least 1 country is required",
+      }
+    )
+    .min(1, "Please select at least 1 country")
+    .transform(deduplicatePreserveOrder),
 
-  language: z.string().trim().default("English"),
+  languages: z
+    .array(
+      z
+        .string()
+        .trim()
+        .min(2, "Language name must be at least 2 characters long")
+        .max(60, "Language name cannot exceed 60 characters"),
+      {
+        error: "Languages must be a list of strings",
+        required_error: "At least 1 language is required",
+      }
+    )
+    .min(1, "Please select at least 1 language")
+    .transform(deduplicatePreserveOrder),
 
   // Metrics (Optional, null/empty allowed, numbers constrained 0-100)
   mozDA: z
@@ -302,6 +373,19 @@ export const updateWebsiteSchema = z
       .nullable()
       .or(z.literal(""))
       .transform((val) => (val === "" ? null : val)),
+
+  adult: z.boolean().optional().default(false),
+  gambling: z.boolean().optional().default(false),
+  casinoOrBetting: z.boolean().optional().default(false),
+
+  linkInsertionPrice: z
+    .union([
+      z.null(),
+      z.literal(""),
+      z.coerce.number().nonnegative("Link insertion price cannot be negative"),
+    ])
+    .optional()
+    .transform((val) => (val === "" ? null : val)),
   })
   .strict()
   .refine((data) => Object.keys(data).length > 0, {

@@ -2,10 +2,26 @@ const PublishingDetails = ({ site, detail }) => {
   const days = site.days || site.turnaround || "2–5";
   const linkText = `${site.maxLinks || "1–2"} ${site.linkType || "editorial"} links`;
 
+  const languagesText =
+    Array.isArray(site.languages) && site.languages.length > 0
+      ? site.languages.join(", ")
+      : detail.language;
+  const otherCountriesText =
+    Array.isArray(site.otherCountries) && site.otherCountries.length > 0
+      ? site.otherCountries.join(", ")
+      : null;
+
   const detailsList = [
-    { label: "Delivery time", value: `${days} days` },
+    { label: "Delivery time", value: `up to ${days} days` },
     { label: "Link format", value: linkText },
-    { label: "Publishing language", value: detail.language },
+    { label: "Publishing language", value: languagesText },
+    ...(otherCountriesText ? [{ label: "Other countries", value: otherCountriesText }] : []),
+    ...(site.contentWritingPrice != null
+      ? [{ label: "Content writing price", value: `₹${site.contentWritingPrice}` }]
+      : []),
+    ...(site.linkInsertionPrice != null
+      ? [{ label: "Link insertion price", value: `₹${site.linkInsertionPrice}` }]
+      : []),
     { label: "Minimum word count", value: `${detail.minWords} words` },
     { label: "Sponsored label", value: detail.sponsoredLabel },
     { label: "Search indexing", value: detail.indexing },
