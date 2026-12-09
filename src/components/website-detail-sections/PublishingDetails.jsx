@@ -12,16 +12,16 @@ const PublishingDetails = ({ site, detail }) => {
       : null;
 
   const detailsList = [
-    { label: "Delivery time", value: `up to ${days} days` },
-    { label: "Link format", value: linkText },
+    // { label: "Delivery time", value: `up to ${days} days` },
+    // { label: "Link format", value: linkText },
     { label: "Publishing language", value: languagesText },
     ...(otherCountriesText ? [{ label: "Other countries", value: otherCountriesText }] : []),
-    ...(site.contentWritingPrice != null
-      ? [{ label: "Content writing price", value: `₹${site.contentWritingPrice}` }]
-      : []),
-    ...(site.linkInsertionPrice != null
-      ? [{ label: "Link insertion price", value: `₹${site.linkInsertionPrice}` }]
-      : []),
+    // ...(site.contentWritingPrice != null
+    //   ? [{ label: "Content writing price", value: `₹${site.contentWritingPrice}` }]
+    //   : []),
+    // ...(site.linkInsertionPrice != null
+    //   ? [{ label: "Link insertion price", value: `₹${site.linkInsertionPrice}` }]
+    //   : []),
     { label: "Minimum word count", value: `${detail.minWords} words` },
     { label: "Sponsored label", value: detail.sponsoredLabel },
     { label: "Search indexing", value: detail.indexing },

@@ -423,3 +423,21 @@ export const submitWebsiteListing = async (slug, payload) => {
     throw toError(error, "Failed to submit website listing.");
   }
 };
+
+export const adminGetWebsiteListings = async (params = {}) => {
+  try {
+    const { data } = await api.get("/v1/admin/website-listings", { params });
+    return data;
+  } catch (error) {
+    throw toError(error, "Failed to fetch duplicate website listings.");
+  }
+};
+
+export const adminReviewWebsiteListing = async (listingId, reviewData) => {
+  try {
+    const { data } = await api.patch(`/v1/admin/website-listings/${listingId}/review`, reviewData);
+    return data;
+  } catch (error) {
+    throw toError(error, "Failed to review website listing.");
+  }
+};

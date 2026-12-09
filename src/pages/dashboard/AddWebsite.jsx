@@ -1,4 +1,4 @@
-﻿import DuplicateWebsiteForm from "./DuplicateWebsiteForm";
+import DuplicateWebsiteForm from "./DuplicateWebsiteForm";
 import { useState, useRef, useEffect } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import {
@@ -78,6 +78,7 @@ const AddWebsite = () => {
     domain: "",
     category: "",
     subCategories: [],
+    categories: [],
     countries: [],
     languages: [],
     description: "",
@@ -252,15 +253,17 @@ const AddWebsite = () => {
     if (!raw) return;
     try {
       const res = await checkDomainStats(raw);
+      const isAlreadyListed = Boolean(
+        res?.data?.isAlreadyListed ?? res?.isAlreadyListed
+      );
+      if (!isAlreadyListed) return;
       const slug =
-        res?.data?.
-           existingWebsite?.slug ||
+        res?.data?.existingWebsite?.slug ||
         res?.slug ||
         res?.data?.website?.slug ||
         res?.website?.slug ||
         "";
       setDuplicateSlug(slug);
-      console.log("Duplicate check result:", slug);
       setIsDuplicateDomain(true);
     } catch {
       // ignore check error
@@ -344,26 +347,111 @@ const AddWebsite = () => {
     }
   };
 
-  const validate = () => {
+  const buildCategoriesPayload = () => {
     const isCustom = form.category === "Custom";
-    const mergedSubs =
-      !isCustom && showCustomSubInput && customSubCategory.trim()
-        ? Array.from(new Set([...form.subCategories, customSubCategory.trim()]))
-        : form.subCategories;
-    const dataToValidate = isCustom
-      ? {
-          ...form,
-          category: customCategory.trim(),
-          subCategories: customSubCategory.trim() ? [customSubCategory.trim()] : [],
-          countries: form.countries,
-          languages: form.languages,
-        }
-      : {
-          ...form,
-          subCategories: mergedSubs,
-          countries: form.countries,
-          languages: form.languages,
+    const activeCategory = isCustom ? customCategory.trim() : form.category.trim();
+    const activeSubs = isCustom
+      ? customSubCategory.trim()
+        ? [customSubCategory.trim()]
+        : []
+      : showCustomSubInput && customSubCategory.trim()
+      ? Array.from(new Set([...form.subCategories, customSubCategory.trim()]))
+      : form.subCategories;
+
+    const groups = [...(form.categories || [])];
+    if (activeCategory && activeSubs.length > 0) {
+      const existingIdx = groups.findIndex(
+        (g) => g.category.toLowerCase() === activeCategory.toLowerCase()
+      );
+      if (existingIdx >= 0) {
+        groups[existingIdx] = {
+          category: groups[existingIdx].category,
+          subCategories: Array.from(
+            new Set([...groups[existingIdx].subCategories, ...activeSubs])
+          ),
         };
+      } else {
+        groups.push({ category: activeCategory, subCategories: activeSubs });
+      }
+    }
+    return groups;
+  };
+
+  const handleAddCategoryGroup = () => {
+    const isCustom = form.category === "Custom";
+    const activeCategory = isCustom ? customCategory.trim() : form.category.trim();
+    const activeSubs = isCustom
+      ? customSubCategory.trim()
+        ? [customSubCategory.trim()]
+        : []
+      : showCustomSubInput && customSubCategory.trim()
+      ? Array.from(new Set([...form.subCategories, customSubCategory.trim()]))
+      : form.subCategories;
+
+    if (!activeCategory) {
+      toast.error("Please select or enter a category first.");
+      return;
+    }
+    if (activeSubs.length === 0) {
+      toast.error("Please select or enter at least 1 subcategory.");
+      return;
+    }
+
+    setForm((prev) => {
+      const groups = [...(prev.categories || [])];
+      const existingIdx = groups.findIndex(
+        (g) => g.category.toLowerCase() === activeCategory.toLowerCase()
+      );
+      if (existingIdx >= 0) {
+        groups[existingIdx] = {
+          category: groups[existingIdx].category,
+          subCategories: Array.from(
+            new Set([...groups[existingIdx].subCategories, ...activeSubs])
+          ),
+        };
+      } else {
+        groups.push({ category: activeCategory, subCategories: activeSubs });
+      }
+      return {
+        ...prev,
+        categories: groups,
+        category: "",
+        subCategories: [],
+      };
+    });
+    setCustomCategory("");
+    setCustomSubCategory("");
+    setShowCustomSubInput(false);
+    setSubCategoriesList([]);
+    setErrors((prev) => ({
+      ...prev,
+      categories: "",
+      category: "",
+      subCategories: "",
+    }));
+  };
+
+  const handleRemoveCategoryGroup = (catName) => {
+    setForm((prev) => {
+      const isCurrent = prev.category?.toLowerCase() === catName.toLowerCase();
+      return {
+        ...prev,
+        categories: (prev.categories || []).filter(
+          (g) => g.category.toLowerCase() !== catName.toLowerCase()
+        ),
+        ...(isCurrent ? { category: "", subCategories: [] } : {}),
+      };
+    });
+  };
+
+  const validate = () => {
+    const categoriesPayload = buildCategoriesPayload();
+    const dataToValidate = {
+      ...form,
+      categories: categoriesPayload,
+      countries: form.countries,
+      languages: form.languages,
+    };
     const result = addWebsiteSchema.safeParse(dataToValidate);
     if (result.success) return {};
 
@@ -374,16 +462,7 @@ const AddWebsite = () => {
     }
     if (next.countries && !next.country) next.country = next.countries;
     if (next.languages && !next.language) next.language = next.languages;
-    if (isCustom) {
-      if (!customCategory.trim()) {
-        next.customCategory = next.category || "Custom category is required.";
-      }
-      delete next.category;
-      if (!customSubCategory.trim()) {
-        next.customSubCategory = next.subCategories || "Custom subcategory is required.";
-      }
-      delete next.subCategories;
-    }
+    if (next.categories && !next.category) next.category = next.categories;
     return next;
   };
 
@@ -613,16 +692,12 @@ const AddWebsite = () => {
     try {
       // Build clean payload matching Mongoose schema
       const isCustom = form.category === "Custom";
-      const finalSubCategories =
-        !isCustom && showCustomSubInput && customSubCategory.trim()
-          ? Array.from(new Set([...form.subCategories, customSubCategory.trim()]))
-          : form.subCategories;
+      const categoriesPayload = buildCategoriesPayload();
       const payload = {
         ...(isCustom ? { isCustomCategory: true } : {}),
         // sellerId: user?._id || user?.id,
         domain: form.domain,
-        category: isCustom ? customCategory.trim() : form.category,
-        subCategories: isCustom ? [customSubCategory.trim()] : finalSubCategories,
+        categories: categoriesPayload,
         countries: form.countries,
         description: form.description?.trim() || null,
         allowAdult: Boolean(form.adult),
@@ -866,7 +941,7 @@ const AddWebsite = () => {
           slug={duplicateSlug}
           onCancel={() => {
             setIsDuplicateDomain(false);
-            setDuplicateSlug("");
+            setDuplicateSlug(""); 
           }}
           onSubmitSuccess={() => navigate("/publisher-dashboard/websites")}
         />
@@ -953,6 +1028,37 @@ const AddWebsite = () => {
                   <AlertCircle className="h-3.5 w-3.5" />
                   <span>{errors.category}</span>
                 </p>
+              )}
+
+              {buildCategoriesPayload().length > 0 && (
+                <div className="mt-2.5 flex flex-wrap gap-2">
+                  {buildCategoriesPayload().map((group) => (
+                    <div
+                      key={group.category}
+                      className="inline-flex items-center gap-2 rounded-xl border border-primary/20 bg-primary/5 px-3 py-1.5 text-xs"
+                    >
+                      <span className="font-semibold text-primary">
+                        Category: <span className="text-fg">{group.category}</span>
+                      </span>
+                      <span className="text-muted">|</span>
+                      <span className="font-semibold text-primary">
+                        Subcategory:{" "}
+                        <span className="font-medium text-fg">
+                          {group.subCategories.join(", ")}
+                        </span>
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveCategoryGroup(group.category)}
+                        className="rounded-full p-0.5 text-muted hover:bg-primary/15 hover:text-fg transition cursor-pointer"
+                        title={`Remove ${group.category}`}
+                        aria-label={`Remove ${group.category}`}
+                      >
+                        <X className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
               )}
             </div>
 
@@ -1105,7 +1211,7 @@ const AddWebsite = () => {
                   {/* Selected Subcategory Tags/Chips */}
                   {form.subCategories.length > 0 && (
                     <div className="flex flex-wrap gap-1.5 pt-1">
-                      {form.subCategories.map((sub) => (
+                      {/* {form.subCategories.map((sub) => (
                         <span
                           key={sub}
                           className="inline-flex items-center gap-1.5 rounded-lg bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary"
@@ -1121,7 +1227,7 @@ const AddWebsite = () => {
                             <X className="h-3 w-3" />
                           </button>
                         </span>
-                      ))}
+                      ))} */}
                     </div>
                   )}
                 </div>
@@ -1135,6 +1241,25 @@ const AddWebsite = () => {
               )}
               </div>
             )}
+
+            {/* Add Category Group Button & Selected Category Groups */}
+            <div className="md:col-span-2 space-y-3">
+              <div className="flex items-center justify-between gap-3">
+                <button
+                  type="button"
+                  onClick={handleAddCategoryGroup}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-primary/30 bg-primary/5 px-3.5 py-2 text-xs font-semibold text-primary transition hover:bg-primary/10 cursor-pointer"
+                >
+                  <span>+ Add Category &amp; Subcategories</span>
+                </button>
+                {errors.categories && (
+                  <p className="flex items-center gap-1 text-xs text-accent-red font-medium">
+                    <AlertCircle className="h-3.5 w-3.5" />
+                    <span>{errors.categories}</span>
+                  </p>
+                )}
+              </div>
+            </div>
 
             {/* Description */}
             <div className="md:col-span-2">
@@ -1368,7 +1493,7 @@ const AddWebsite = () => {
                 htmlFor="mozDA"
                 className="block text-xs font-semibold text-fg mb-1.5"
               >
-                Moz DA (0â€“100)
+                Moz DA (0-100)
               </label>
               <input
                 id="mozDA"
@@ -1397,7 +1522,7 @@ const AddWebsite = () => {
                 htmlFor="ahrefsDR"
                 className="block text-xs font-semibold text-fg mb-1.5"
               >
-                Ahrefs DR (0â€“100)
+                Ahrefs DR (0-100)
               </label>
               <input
                 id="ahrefsDR"
@@ -1426,7 +1551,7 @@ const AddWebsite = () => {
                 htmlFor="semrushAS"
                 className="block text-xs font-semibold text-fg mb-1.5"
               >
-                Semrush AS (0â€“100)
+                Semrush AS (0-100)
               </label>
               <input
                 id="semrushAS"
@@ -1606,7 +1731,7 @@ const AddWebsite = () => {
                 htmlFor="linkInsertionPrice"
                 className="block text-xs font-semibold text-fg mb-1.5"
               >
-                Link Insertion Price (â‚¹)
+                Link Insertion Price (₹)
               </label>
               <input
                 id="linkInsertionPrice"
@@ -1635,11 +1760,11 @@ const AddWebsite = () => {
                 htmlFor="price"
                 className="block text-xs font-semibold text-fg mb-1.5"
               >
-                Guest Post Publishing Price (â‚¹) <span className="text-accent-red">*</span>
+                Guest Post Publishing Price (₹) <span className="text-accent-red">*</span>
               </label>
               <div className="relative">
                 <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-muted text-sm font-semibold">
-                  â‚¹
+                  ₹
                 </span>
                 <input
                   id="price"
@@ -1669,11 +1794,11 @@ const AddWebsite = () => {
                 htmlFor="contentWritingPrice"
                 className="block text-xs font-semibold text-fg mb-1.5"
               >
-                Article Writing Addon Price (â‚¹)
+                Article Writing Addon Price (₹)
               </label>
               <div className="relative">
                 <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-muted text-sm font-semibold">
-                  â‚¹
+                  ₹
                 </span>
                 <input
                   id="contentWritingPrice"
@@ -1735,7 +1860,7 @@ const AddWebsite = () => {
                 htmlFor="maxLinksAllowed"
                 className="block text-xs font-semibold text-fg mb-1.5"
               >
-                Max Links Allowed (1â€“5)
+                Max Links Allowed (1-5)
               </label>
               <select
                 id="maxLinksAllowed"

@@ -25,6 +25,7 @@ const OrderCard = ({ site }) => {
     try {
       const res = await addToCart({ websiteId });
       setAdded(true);
+      window.dispatchEvent(new Event("cartUpdated"));
       toast.success(res?.message || `${site.domain || "Website"} added to cart!`);
       setTimeout(() => setAdded(false), 2000);
     } catch (err) {

@@ -1,4 +1,5 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
+import { getMyCart } from "../services/cartService";
 import { NavLink, Link, useLocation } from "react-router-dom";
 import { Menu, X, ChevronDown, Heart, ShoppingCart } from "lucide-react";
 import { navLinks, authLinks } from "../data/navLinks";
@@ -30,6 +31,28 @@ const Navbar = () => {
   const isBuyer = user?.role?.toUpperCase() === "BUYER";
   const isSeller = user?.role?.toUpperCase() === "SELLER";
 
+  const [cartCount, setCartCount] = useState(0);
+
+  const fetchCartCount = useCallback(async () => {
+    if (!isBuyer) {
+      setCartCount(0);
+      return;
+    }
+    try {
+      const res = await getMyCart();
+      const items = res?.data?.items || res?.items || (Array.isArray(res?.data) ? res.data : []);
+      setCartCount(Array.isArray(items) ? items.length : 0);
+    } catch {
+      // ignore cart fetch error
+    }
+  }, [isBuyer]);
+
+  useEffect(() => {
+    fetchCartCount();
+    window.addEventListener("cartUpdated", fetchCartCount);
+    return () => window.removeEventListener("cartUpdated", fetchCartCount);
+  }, [fetchCartCount]);
+  
   // Close menus on route change
   useEffect(() => {
     setDesktopDropdownOpen(false);
@@ -260,6 +283,11 @@ const Navbar = () => {
                   aria-label="Cart"
                 >
                   <ShoppingCart className="h-5 w-5" />
+                  {cartCount > 0 && (
+                    <span className="absolute -top-1.5 -right-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-[11px] font-bold text-white shadow-sm">
+                      {cartCount > 99 ? "99+" : cartCount}
+                    </span>
+                  )}
                 </Link>
               </>
             ) : isSeller ? (
@@ -447,7 +475,14 @@ const Navbar = () => {
                       onClick={() => setOpen(false)}
                       className="flex flex-1 items-center justify-center gap-2 rounded-lg border border-border py-2 text-sm font-semibold text-fg transition-colors hover:border-primary hover:text-primary"
                     >
-                      <ShoppingCart className="h-4 w-4" />
+                      <span className="relative">
+                        <ShoppingCart className="h-4 w-4" />
+                        {cartCount > 0 && (
+                          <span className="absolute -top-2 -right-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-white">
+                            {cartCount > 99 ? "99+" : cartCount}
+                          </span>
+                        )}
+                      </span>
                       Cart
                     </Link>
                   </div>
