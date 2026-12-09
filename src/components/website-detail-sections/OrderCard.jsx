@@ -65,6 +65,18 @@ const OrderCard = ({ site }) => {
             <span>Link Format:</span>
             <span className="font-semibold text-fg">{linkText}</span>
           </div>
+          {site.contentWritingPrice != null && (
+            <div className="flex items-center justify-between text-gray-600">
+              <span>Content Writing:</span>
+              <span className="font-semibold text-fg">₹{site.contentWritingPrice}</span>
+            </div>
+          )}
+          {site.linkInsertionPrice != null && (
+            <div className="flex items-center justify-between text-gray-600">
+              <span>Link Insertion:</span>
+              <span className="font-semibold text-fg">₹{site.linkInsertionPrice}</span>
+            </div>
+          )}
         </div>
 
         {/* Action Buttons */}

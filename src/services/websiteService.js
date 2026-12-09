@@ -152,6 +152,32 @@ export const getSubCategoriesByCategory = async (category) => {
 };
 
 /**
+ * Fetch Languages Dropdown
+ * Maps to backend: router.get('/languages', getLanguagesDropdown) -> /v1/seller/languages
+ */
+export const getLanguagesDropdown = async () => {
+  try {
+    const { data } = await api.get("/v1/public/languages");
+    return data?.data?.languages || data?.languages || data?.data || [];
+  } catch (error) {
+    throw toError(error, "Failed to load languages.");
+  }
+};
+
+/**
+ * Fetch Countries Dropdown
+ * Maps to backend: router.get('/countries', getCountriesDropdown) -> /v1/seller/countries
+ */
+export const getCountriesDropdown = async () => {
+  try {
+    const { data } = await api.get("/v1/public/countries");
+    return data?.data?.countries || data?.countries || data?.data || [];
+  } catch (error) {
+    throw toError(error, "Failed to load countries.");
+  }
+};
+
+/**
  * Uploads bulk website listings via CSV
  * Maps to backend: router.post('/websites/bulk-csv', uploadCsv.single('file'), uploadBulkCsvListings)
  *
@@ -377,3 +403,23 @@ export const updatePortfolioStatus = async (identifier, statusData = {}) => {
   }
 };
 
+
+export const checkDomainStats = async (domain) => {
+  try {
+    const { data } = await api.get("/v1/seller/check-domain", {
+      params: { domain },
+    });
+    return data;
+  } catch (error) {
+    throw toError(error, "Failed to check domain.");
+  }
+};
+
+export const submitWebsiteListing = async (slug, payload) => {
+  try {
+    const { data } = await api.post(`/v1/seller/websites/${slug}/listings`, payload);
+    return data;
+  } catch (error) {
+    throw toError(error, "Failed to submit website listing.");
+  }
+};
