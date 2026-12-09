@@ -1,10 +1,78 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
+import {
+  toggleWishlist,
+  removeFromWishlist,
+  getMyWishlistedIds,
+} from "../../services/wishlistService";
+import { useToast } from "../../hooks/useToast";
 
 const DetailHero = ({ site }) => {
+  const toast = useToast();
   const [saved, setSaved] = useState(false);
+  const [saving, setSaving] = useState(false);
   const [copied, setCopied] = useState(false);
   const [imgFailed, setImgFailed] = useState(false);
+
+  const websiteId = site._id || site.id;
+
+  useEffect(() => {
+    if (!websiteId) return;
+    let active = true;
+    getMyWishlistedIds()
+      .then((res) => {
+        if (!active) return;
+        const rawList = Array.isArray(res)
+          ? res
+          : res?.data?.websiteIds ||
+            res?.data?.ids ||
+            res?.data?.wishlist ||
+            res?.websiteIds ||
+            res?.data ||
+            [];
+        if (Array.isArray(rawList)) {
+          const ids = rawList
+            .map((item) =>
+              typeof item === "string"
+                ? item
+                : item?._id || item?.websiteId || item?.id
+            )
+            .filter(Boolean)
+            .map(String);
+          setSaved(ids.includes(String(websiteId)));
+        }
+      })
+      .catch(() => {
+        // Ignore if user is not authenticated
+      });
+    return () => {
+      active = false;
+    };
+  }, [websiteId]);
+
+  const handleToggleWishlist = async () => {
+    if (!websiteId) {
+      toast.error("Website ID is missing.");
+      return;
+    }
+    setSaving(true);
+    try {
+      if (saved) {
+        const res = await removeFromWishlist(websiteId);
+        setSaved(false);
+        toast.success(res?.message || "Removed from wishlist.");
+      } else {
+        const res = await toggleWishlist(websiteId);
+        const nextState = res?.data?.isWishlisted ?? true;
+        setSaved(Boolean(nextState));
+        toast.success(res?.message || (nextState ? "Added to wishlist!" : "Removed from wishlist."));
+      }
+    } catch (err) {
+      toast.error(err.message || "Could not update wishlist.");
+    } finally {
+      setSaving(false);
+    }
+  };
 
   const categories = site.categories || (site.category ? [site.category] : ["General"]);
   const domain = site.domain || "";
@@ -100,9 +168,10 @@ const DetailHero = ({ site }) => {
           <div className="flex items-center gap-2.5 self-start md:self-center">
             <button
               type="button"
-              onClick={() => setSaved((prev) => !prev)}
+              onClick={handleToggleWishlist}
+              disabled={saving}
               aria-label={saved ? "Remove from saved" : "Save website"}
-              className={`inline-flex items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-semibold transition cursor-pointer ${
+              className={`inline-flex items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-semibold transition cursor-pointer disabled:opacity-60 ${
                 saved
                   ? "border-rose-200 bg-rose-50 text-rose-600"
                   : "border-[#E2E8F0] bg-white text-[#172033] hover:bg-[#F5F7FB]"

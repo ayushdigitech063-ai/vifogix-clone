@@ -43,14 +43,52 @@ export const addWebsiteSchema = z.object({
       }
     ),
 
-  category: z
-    .string({
-      error: "Category is required",
-      required_error: "Category is required",
-    })
-    .trim()
-    .min(2, "Category must be at least 2 characters long")
-    .max(80, "Category cannot exceed 80 characters"),
+  categories: z
+    .array(
+      z.object({
+        category: z
+          .string({
+            error: "Category is required",
+            required_error: "Category is required",
+          })
+          .trim()
+          .min(2, "Category must be at least 2 characters long")
+          .max(80, "Category cannot exceed 80 characters"),
+        subCategories: z
+          .array(
+            z
+              .string()
+              .trim()
+              .min(2, "Subcategory must be at least 2 characters long")
+              .max(80, "Subcategory cannot exceed 80 characters"),
+            {
+              error: "Subcategories must be a list of strings",
+              required_error: "At least 1 subcategory is required",
+            }
+          )
+          .min(1, "Please select or enter at least 1 subcategory")
+          .transform(deduplicatePreserveOrder),
+      }),
+      {
+        error: "Categories must be an array of { category, subCategories } objects",
+        required_error: "At least 1 category with subcategories is required",
+      }
+    )
+    .min(1, "Please select or enter at least 1 category with subcategories")
+    .superRefine((items, ctx) => {
+      const seen = new Set();
+      items.forEach((item, idx) => {
+        const key = item.category.toLowerCase();
+        if (seen.has(key)) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            path: [idx, "category"],
+            message: `Duplicate category '${item.category}' is not allowed. Combine its subcategories instead.`,
+          });
+        }
+        seen.add(key);
+      });
+    }),
 
   description: z
     .string()

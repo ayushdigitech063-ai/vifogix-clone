@@ -137,22 +137,30 @@ const WebsiteDetail = () => {
   const related = getRelatedWebsites(websites, site, 3);
 
   return (
-    <main className="overflow-x-hidden bg-[#F5F7FB] pb-24 font-sans text-[#172033] lg:pb-0">
+    <main className="relative overflow-x-hidden bg-linear-to-b from-[#F8FAFC] via-[#F5F7FB] to-[#EEF2F7] pb-24 font-sans text-[#172033] lg:pb-0">
+      {/* Subtle decorative background glow */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-80 bg-radial from-primary/8 via-transparent to-transparent"
+      />
+
       {/* Compact Website Header */}
       <DetailHero site={site} />
 
       {/* Two-column Split-Screen Layout */}
-      <div className="mx-auto max-w-7xl px-4 py-6 sm:py-8 md:py-10">
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-8">
+      <div className="relative mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10 md:py-12">
+        <div className="grid grid-cols-1 gap-7 lg:grid-cols-12 lg:gap-10">
           {/* Left content (~68%) */}
-          <div className="min-w-0 space-y-6 lg:col-span-8">
+          <div className="min-w-0 space-y-7 lg:col-span-8">
             {site.thumbnail && (
-              <div className="overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white p-2 shadow-xs">
-                <img
-                  src={site.thumbnail}
-                  alt={site.title || site.domain || "Website preview"}
-                  className="h-56 w-full rounded-xl object-cover sm:h-80"
-                />
+              <div className="group overflow-hidden rounded-2xl border border-[#E2E8F0]/90 bg-white p-2.5 shadow-sm ring-1 ring-black/3 transition-shadow duration-300 hover:shadow-md">
+                <div className="overflow-hidden rounded-xl bg-slate-100">
+                  <img
+                    src={site.thumbnail}
+                    alt={site.title || site.domain || "Website preview"}
+                    className="h-56 w-full object-cover transition-transform duration-500 group-hover:scale-[1.02] sm:h-80"
+                  />
+                </div>
               </div>
             )}
             <SectionTabs />
@@ -172,7 +180,7 @@ const WebsiteDetail = () => {
       </div>
 
       {/* Related websites section */}
-      <div className="border-t border-[#E2E8F0] bg-white">
+      <div className="border-t border-[#E2E8F0] bg-linear-to-b from-white to-[#F8FAFC]">
         <RelatedWebsites websites={related} />
       </div>
 
