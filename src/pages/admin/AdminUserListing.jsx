@@ -73,6 +73,7 @@ const AdminUserListing = () => {
   const [targetUser, setTargetUser] = useState(null);
   const [newStatus, setNewStatus] = useState("ACTIVE");
   const [statusReason, setStatusReason] = useState("");
+  const [statusSlug, setStatusSlug] = useState("");
 
   const fetchUsers = useCallback(async () => {
     try {
@@ -164,6 +165,7 @@ const AdminUserListing = () => {
     setTargetUser(u);
     setNewStatus(u.status || "ACTIVE");
     setStatusReason("");
+    setStatusSlug(u.slug || "");
     setStatusModalOpen(true);
   };
 
@@ -175,19 +177,26 @@ const AdminUserListing = () => {
 
     try {
       setActionLoading(true);
+      const trimmedSlug = statusSlug.trim().toLowerCase();
       await updateUserStatus(userId, {
         status: newStatus,
-        reason: statusReason.trim() || undefined,
+        ...(trimmedSlug ? { slug: trimmedSlug } : {}),
       });
 
       setUsers((prev) =>
         prev.map((item) =>
-          (item._id || item.id) === userId ? { ...item, status: newStatus } : item
+          (item._id || item.id) === userId
+            ? { ...item, status: newStatus, ...(trimmedSlug ? { slug: trimmedSlug } : {}) }
+            : item
         )
       );
 
       if (selectedUser && (selectedUser._id || selectedUser.id) === userId) {
-        setSelectedUser((prev) => ({ ...prev, status: newStatus }));
+        setSelectedUser((prev) => ({
+          ...prev,
+          status: newStatus,
+          ...(trimmedSlug ? { slug: trimmedSlug } : {}),
+        }));
       }
 
       toast.success(`User status updated to ${newStatus}.`, "Status Updated");
@@ -661,6 +670,23 @@ const AdminUserListing = () => {
                   <option value="PENDING">PENDING - Normal paused status</option>
                   <option value="REJECTED">REJECTED - Temporarily restricted</option>
                 </select>
+              </div>
+
+              <div>
+                <label htmlFor="status-slug" className="block font-bold text-fg">
+                  Slug (Optional)
+                </label>
+                <input
+                  id="status-slug"
+                  type="text"
+                  value={statusSlug}
+                  onChange={(e) => setStatusSlug(e.target.value.toLowerCase())}
+                  placeholder="e.g. john-doe-1"
+                  className="mt-1 w-full rounded-lg border border-border bg-white px-3 py-2 text-xs font-medium text-fg focus:border-primary focus:outline-hidden"
+                />
+                <p className="mt-1 text-[11px] text-gray-500">
+                  Lowercase letters, numbers, and hyphens only (used if duplicate user name exists).
+                </p>
               </div>
 
               <div>

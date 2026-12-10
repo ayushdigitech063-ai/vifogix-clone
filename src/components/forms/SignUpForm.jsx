@@ -49,6 +49,8 @@ const SignUpForm = ({ mode = "signin", onSubmit }) => {
     email: "",
     platform: "LinkedIn",
     username: "",
+    companyName: "",
+    cityName: "",
     password: "",
     remember: false,
     terms: false,
@@ -108,11 +110,13 @@ const SignUpForm = ({ mode = "signin", onSubmit }) => {
             email: form.email,
             password: form.password,
             role: "SELLER",
+            companyName: form.companyName.trim(),
+            cityName: form.cityName.trim(),
             socialProfiles: buildSocialProfiles(form.platform, form.username),
             socialMediaUrl: buildSocialMediaUrl(form.platform, form.username),
           };
         }
-      } else {
+      } else {  
         payload = form;
       }
 
@@ -241,10 +245,53 @@ const SignUpForm = ({ mode = "signin", onSubmit }) => {
           )}
         </div>
 
-        {/* Social Media Dropdown & ID (Sign Up only) */}
+        {/* Seller-specific fields (Sign Up only) */}
         {isSignup && form.role === "seller" && (
-          <div>
-            <Label htmlFor="username">Social Media Profile</Label>
+          <>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div>
+                <Label htmlFor="companyName">Company Name</Label>
+                <input
+                  id="companyName"
+                  type="text"
+                  placeholder="Your company name"
+                  value={form.companyName}
+                  onChange={set("companyName")}
+                  className={`h-11 w-full rounded-lg border bg-surface px-3.5 text-sm text-fg placeholder:text-muted/60 outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20 ${
+                    errors.companyName ? "border-accent-red" : "border-border"
+                  }`}
+                />
+                {errors.companyName && (
+                  <p className="mt-1.5 flex items-center gap-1.5 text-xs font-medium text-accent-red">
+                    <ErrorAlertIcon />
+                    <span>{errors.companyName}</span>
+                  </p>
+                )}
+              </div>
+
+              <div>
+                <Label htmlFor="cityName">City Name</Label>
+                <input
+                  id="cityName"
+                  type="text"
+                  placeholder="Your city name"
+                  value={form.cityName}
+                  onChange={set("cityName")}
+                  className={`h-11 w-full rounded-lg border bg-surface px-3.5 text-sm text-fg placeholder:text-muted/60 outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20 ${
+                    errors.cityName ? "border-accent-red" : "border-border"
+                  }`}
+                />
+                {errors.cityName && (
+                  <p className="mt-1.5 flex items-center gap-1.5 text-xs font-medium text-accent-red">
+                    <ErrorAlertIcon />
+                    <span>{errors.cityName}</span>
+                  </p>
+                )}
+              </div>
+            </div>
+
+            <div>
+              <Label htmlFor="username">Social Media Profile</Label>
             <div className="flex gap-2">
               {/* Dropdown for Platform */}
               <div className="w-1/3 min-w-[125px]">
@@ -294,7 +341,8 @@ const SignUpForm = ({ mode = "signin", onSubmit }) => {
                 <span>{errors.platform || errors.username}</span>
               </p>
             )}
-          </div>
+            </div>
+          </>
         )}
 
         {/* Password */}
