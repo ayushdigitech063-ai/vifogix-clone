@@ -120,10 +120,7 @@ const WebsiteCard = ({ site, isWishlisted = false, onWishlistToggle }) => {
     : "3 Days";
 
     const handleSubmit = ()=>{
-        
-            navigate(`/website/${websiteSlug}`)
-
-        console.log("authenticate",isAuthenticated ,"USER ROLE",user.role)
+        navigate(`/website/${websiteSlug}`);
     }
 
   return (
@@ -156,8 +153,8 @@ const WebsiteCard = ({ site, isWishlisted = false, onWishlistToggle }) => {
           />
           <div className="min-w-0">
             <Link
+              to={`/website/${websiteSlug}`}
               className="block truncate font-semibold text-fg hover:text-primary transition"
-              onClick={handleSubmit}
             >
               {domain}
             </Link>
