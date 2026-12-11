@@ -82,7 +82,7 @@ const WebsiteCard = ({ site, isWishlisted = false, onWishlistToggle }) => {
   const domain = site.domain || "";
   const price = site.price ?? 0;
   const category = site.category || "General";
-  const subCategories = Array.isArray(site.subCategories) ? site.subCategories : [];
+  
 
   // Country with "+X Others"
   let countryDisplay = site.country || "Global";
@@ -134,20 +134,6 @@ const WebsiteCard = ({ site, isWishlisted = false, onWishlistToggle }) => {
           <span className="rounded-full bg-primary-50 px-3 py-1 text-xs font-medium text-primary">
             {category}
           </span>
-          {/* {subCategories.slice(0, 2).map((sub) => (
-            <span
-              key={sub}
-              className="hidden truncate rounded-full bg-cream px-2 py-0.5 text-[10px] font-medium text-muted sm:inline-block"
-              title={sub}
-            >
-              {sub}
-            </span>
-          ))}
-          {subCategories.length > 2 && (
-            <span className="text-[10px] font-medium text-muted">
-              +{subCategories.length - 2}
-            </span>
-          )} */}
         </div>
        
            <button

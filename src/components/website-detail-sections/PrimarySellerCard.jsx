@@ -1,7 +1,11 @@
+import { Link } from "react-router-dom";
 import { User, MapPin, Clock, Mail, Building2 } from "lucide-react";
 
 const PrimarySellerCard = ({ seller }) => {
   if (!seller) return null;
+
+  const sellerSlug = seller.slug;
+  console.log("PrimarySellerCard - sellerSlug:", sellerSlug);
 
   const locationText = [seller.city, seller.country].filter(Boolean).join(", ");
   const socials = seller.socialProfiles || {};
@@ -82,6 +86,15 @@ const PrimarySellerCard = ({ seller }) => {
             </a>
           ))}
         </div>
+      )}
+
+      {sellerSlug && (
+        <Link
+          to={`/sellers/${sellerSlug}`}
+          className="mt-4 flex w-full items-center justify-center rounded-xl border border-border bg-white py-2 text-xs font-semibold text-fg transition hover:bg-gray-50"
+        >
+          View Full Seller Profile →
+        </Link>
       )}
     </div>
   );

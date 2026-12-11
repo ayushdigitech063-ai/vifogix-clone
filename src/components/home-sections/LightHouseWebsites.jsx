@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import { ExternalLink, Gauge, ShieldCheck, Sparkles, CheckCircle2, ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
-import { getPublicPortfolioList } from "../../services/websiteService";
+import { getPublicInhouseWebsites } from "../../services/websiteService";
 
 const  LightHouseWebsites = () => {
   const [portfolioSites, setPortfolioSites] = useState([]);
@@ -16,7 +16,7 @@ const  LightHouseWebsites = () => {
 
     const fetchPortfolio = async () => {
       try {
-        const res = await getPublicPortfolioList();
+        const res = await getPublicInhouseWebsites({ showOnLandingPage: true });
         if (!active) return;
         const rawData = res?.data;
         const list = Array.isArray(rawData)
@@ -40,9 +40,9 @@ const  LightHouseWebsites = () => {
             .map((item, idx) => ({
               id: item._id || item.id || idx,
               slug: item.slug || item._id || item.id || "",
-              title: item.title || "Portfolio Website",
-              domain: item.displayDomain || item.domainUrl || "",
-              url: item.domainUrl || "#",
+              title: item.title || item.domain || "In-House Website",
+              domain: item.domain || item.displayDomain || item.domainUrl || "",
+              url: item.domain ? `https://${item.domain}` : item.domainUrl || "#",
               description: item.description || "",
               category: item.category || "General",
               subCategory: item.subCategory || null,
@@ -227,7 +227,6 @@ const  LightHouseWebsites = () => {
                       >
                         <Link
                           to={`/website/${site.slug}`}
-                          state={{ isPortfolio: true }}
                           className="hover:underline"
                         >
                           {site.domain}

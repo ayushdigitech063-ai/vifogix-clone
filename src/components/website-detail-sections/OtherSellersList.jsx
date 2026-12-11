@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { User, MapPin, Clock } from "lucide-react";
 
 const OtherSellersList = ({ listings = [] }) => {
@@ -44,9 +45,18 @@ const OtherSellersList = ({ listings = [] }) => {
 
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
-                    <h3 className="text-sm font-bold text-fg">
-                      {seller.name || "Verified Seller"}
-                    </h3>
+                    {seller.slug ? (
+                      <Link
+                        to={`/sellers/${seller.slug}`}
+                        className="text-sm font-bold text-fg hover:text-primary hover:underline"
+                      >
+                        {seller.name || "Verified Seller"}
+                      </Link>
+                    ) : (
+                      <h3 className="text-sm font-bold text-fg">
+                        {seller.name || "Verified Seller"}
+                      </h3>
+                    )}
                     {locationText && (
                       <span className="inline-flex items-center gap-1 text-xs text-gray-500">
                         <MapPin className="h-3 w-3" />

@@ -60,7 +60,7 @@ const OrderCard = ({ site }) => {
         <div className="my-5 space-y-2.5 text-xs">
           <div className="flex items-center justify-between text-gray-600">
             <span>Turnaround:</span>
-            <span className="font-semibold text-fg">{days} days delivery</span>
+            <span className="font-semibold text-fg">Up to {days} days</span>
           </div>
           <div className="flex items-center justify-between text-gray-600">
             <span>Link Format:</span>

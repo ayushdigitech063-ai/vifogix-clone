@@ -296,9 +296,6 @@ const AdminWebsiteDetail = () => {
                   <ExternalLink className="h-4 w-4" />
                 </a>
               </div>
-              <p className="text-xs text-gray-500 mt-0.5">
-                Listing ID: <span className="font-mono">{website._id}</span>
-              </p>
             </div>
           </div>
 
@@ -388,6 +385,12 @@ const AdminWebsiteDetail = () => {
               </div>
 
               <div className="rounded-xl border border-border bg-cream/30 p-3.5">
+                <p className="text-[11px] font-semibold text-gray-500">Link Insertion Price</p>
+                <p className="text-lg font-bold text-emerald-700 mt-1">₹{website.linkInsertionPrice ?? 0}</p>
+              </div>
+
+
+              <div className="rounded-xl border border-border bg-cream/30 p-3.5">
                 <p className="text-[11px] font-semibold text-gray-500">Turnaround Time</p>
                 <p className="text-lg font-bold text-fg mt-1">{website.turnaroundDays} Days</p>
               </div>
@@ -433,6 +436,10 @@ const AdminWebsiteDetail = () => {
               <div className="flex items-center justify-between">
                 <span className="text-gray-500">Category:</span>
                 <span className="font-semibold text-fg">{website.category || "All"}</span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-gray-500">Sub Category:</span>
+                <span className="font-semibold text-fg">{website.subCategories || "All"}</span>
               </div>
               <div className="flex items-center justify-between">
                 <span className="text-gray-500 flex items-center gap-1">
