@@ -46,6 +46,7 @@ const PublisherWebsiteDetail = lazy(() => import("../pages/dashboard/WebsiteDeta
 const PressReleaseListing = lazy(() => import("../pages/dashboard/PressReleaseListing"));
 const CreateGig = lazy(() => import("../pages/dashboard/CreateGig"));
 const Profile = lazy(() => import("../pages/dashboard/Profile"));
+const ProfileDetail = lazy(() => import("../pages/dashboard/ProfileDetail"));
 
 export const router = createBrowserRouter([
   {
@@ -95,6 +96,7 @@ export const router = createBrowserRouter([
           { path: "projects", element: <BuyerProjects /> },
           { path: "wallet", element: <BuyerWallet /> },
           { path: "profile", element: <Profile /> },
+          { path: "profile/details", element: <ProfileDetail /> },
         ]
       }
     ],
@@ -118,6 +120,7 @@ export const router = createBrowserRouter([
           { path: "earnings", element: <DashboardEarnings /> },
           { path: "gigs/new", element: <CreateGig /> },
           { path: "profile", element: <Profile /> },
+          { path: "profile/details", element: <ProfileDetail /> },
         ],
       },
     ],

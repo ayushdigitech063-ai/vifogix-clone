@@ -20,6 +20,8 @@ import PublishingDetails from "../../components/website-detail-sections/Publishi
 import Guidelines from "../../components/website-detail-sections/Guidelines";
 import WebsiteFaq from "../../components/website-detail-sections/WebsiteFaq";
 import OrderCard from "../../components/website-detail-sections/OrderCard";
+import PrimarySellerCard from "../../components/website-detail-sections/PrimarySellerCard";
+import OtherSellersList from "../../components/website-detail-sections/OtherSellersList";
 import MobileOrderBar from "../../components/website-detail-sections/MobileOrderBar";
 import RelatedWebsites from "../../components/website-detail-sections/RelatedWebsites";
 import NotFound from "./NotFound";
@@ -137,21 +139,15 @@ const WebsiteDetail = () => {
   const related = getRelatedWebsites(websites, site, 3);
 
   return (
-    <main className="relative overflow-x-hidden bg-linear-to-b from-[#F8FAFC] via-[#F5F7FB] to-[#EEF2F7] pb-24 font-sans text-[#172033] lg:pb-0">
-      {/* Subtle decorative background glow */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-80 bg-radial from-primary/8 via-transparent to-transparent"
-      />
-
+    <main className="overflow-x-hidden bg-[#F5F7FB] pb-24 font-sans text-[#172033] lg:pb-0">
       {/* Compact Website Header */}
       <DetailHero site={site} />
 
       {/* Two-column Split-Screen Layout */}
-      <div className="relative mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10 md:py-12">
-        <div className="grid grid-cols-1 gap-7 lg:grid-cols-12 lg:gap-10">
+      <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-8">
           {/* Left content (~68%) */}
-          <div className="min-w-0 space-y-7 lg:col-span-8">
+          <div className="min-w-0 space-y-5 lg:col-span-8">
             {site.thumbnail && (
               <div className="group overflow-hidden rounded-2xl border border-[#E2E8F0]/90 bg-white p-2.5 shadow-sm ring-1 ring-black/3 transition-shadow duration-300 hover:shadow-md">
                 <div className="overflow-hidden rounded-xl bg-slate-100">
@@ -163,10 +159,11 @@ const WebsiteDetail = () => {
                 </div>
               </div>
             )}
-            <SectionTabs />
+            <SectionTabs listingsCount={site.listings?.length || 0} />
             <AboutSite site={site} detail={detail} />
             {/* <MetricsStrip site={site} /> */}
             <MetricsBreakdown site={site} />
+            <OtherSellersList listings={site.listings} />
             <PublishingDetails site={site} detail={detail} />
             <Guidelines site={site} detail={detail} />
             <WebsiteFaq detail={detail} />
@@ -175,6 +172,7 @@ const WebsiteDetail = () => {
           {/* Right sticky purchase card (~32%) */}
           <div className="min-w-0 lg:col-span-4 lg:sticky lg:top-24 lg:self-start">
             <OrderCard site={site} />
+            <PrimarySellerCard seller={site.seller} />
           </div>
         </div>
       </div>

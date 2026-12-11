@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-const TABS = [
+const BASE_TABS = [
   { id: "overview", label: "Overview" },
   { id: "metrics", label: "Metrics" },
   { id: "publishing", label: "Publishing" },
@@ -8,17 +8,23 @@ const TABS = [
   { id: "faq", label: "FAQ" },
 ];
 
-const SectionTabs = () => {
+const SectionTabs = ({ listingsCount = 0 }) => {
+  const tabs = listingsCount > 0
+    ? [
+        ...BASE_TABS,
+        { id: "other-sellers", label: `Other Sellers & Proposals (${listingsCount})` },
+      ]
+    : BASE_TABS;
   const [activeTab, setActiveTab] = useState("overview");
 
   useEffect(() => {
     const handleScroll = () => {
       const scrollPos = window.scrollY + 160;
 
-      for (let i = TABS.length - 1; i >= 0; i--) {
-        const section = document.getElementById(TABS[i].id);
+      for (let i = tabs.length - 1; i >= 0; i--) {
+        const section = document.getElementById(tabs[i].id);
         if (section && section.offsetTop <= scrollPos) {
-          setActiveTab(TABS[i].id);
+          setActiveTab(tabs[i].id);
           break;
         }
       }
@@ -26,7 +32,7 @@ const SectionTabs = () => {
 
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
+  }, [tabs]);
 
   const scrollTo = (id) => (e) => {
     e.preventDefault();
@@ -39,10 +45,10 @@ const SectionTabs = () => {
   return (
     <nav
       aria-label="Section navigation"
-      className="sticky top-20 z-30 mb-6 overflow-hidden rounded-xl border border-border bg-white/95 p-1.5 shadow-sm backdrop-blur"
+      className="sticky top-20 z-30 mb-5 border-b border-[#E2E8F0] bg-[#F5F7FB]/95 backdrop-blur"
     >
-      <div className="flex items-center gap-1 overflow-x-auto no-scrollbar">
-        {TABS.map((tab) => {
+      <div className="flex items-center gap-6 overflow-x-auto no-scrollbar">
+        {tabs.map((tab) => {
           const isActive = activeTab === tab.id;
           return (
             <a
@@ -50,10 +56,10 @@ const SectionTabs = () => {
               href={`#${tab.id}`}
               onClick={scrollTo(tab.id)}
               aria-current={isActive ? "page" : undefined}
-              className={`shrink-0 rounded-lg px-4 py-2 text-xs font-semibold transition ${
+              className={`shrink-0 border-b-2 py-2.5 text-xs font-semibold transition-colors sm:text-sm ${
                 isActive
-                  ? "bg-primary text-white shadow-xs"
-                  : "text-gray-600 hover:bg-cream hover:text-fg"
+                  ? "border-primary text-primary"
+                  : "border-transparent text-[#64748B] hover:text-[#172033]"
               }`}
             >
               {tab.label}

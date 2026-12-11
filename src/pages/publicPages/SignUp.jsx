@@ -25,6 +25,8 @@ const SignUp = () => {
           email: formData.email,
           password: formData.password,
           role: "SELLER",
+          companyName: formData.companyName || "",
+          cityName: formData.cityName || "",
           socialProfiles: formData.socialProfiles || {
             linkedin: null,
             facebook: null,

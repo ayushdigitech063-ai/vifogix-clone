@@ -256,6 +256,15 @@ const DashboardTopbar = ({ onOpenSidebar }) => {
                 </Link>
 
                 <Link
+                  to={isBuyer ? "/buyer-dashboard/profile/details" : "/publisher-dashboard/profile/details"}
+                  onClick={() => setUserMenuOpen(false)}
+                  className="flex items-center gap-2.5 px-4 py-2 text-xs text-fg hover:bg-cream"
+                >
+                  <User className="h-4 w-4 text-muted" />
+                  <span className="font-medium">Profile Details</span>
+                </Link>
+
+                <Link
                   to={isBuyer ? "/buyer-dashboard" : "/publisher-dashboard"}
                   onClick={() => setUserMenuOpen(false)}
                   className="flex items-center gap-2.5 px-4 py-2 text-xs text-fg hover:bg-cream"

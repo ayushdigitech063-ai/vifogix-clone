@@ -74,6 +74,17 @@ export const getUserProfile = async () => {
 
 export const getMyProfile = getUserProfile;
 
+export const updateProfile = async (formData) => {
+  try {
+    const { data } = await api.patch("v1/auth/profile", formData, {
+      headers: { "Content-Type": "multipart/form-data" },
+    });
+    return data;
+  } catch (error) {
+    throw toError(error, "Failed to update profile.");
+  }
+};
+
 /**
  * Fetch authenticated admin profile
  * Backend endpoint: /v1/admin/profile

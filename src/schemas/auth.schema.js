@@ -179,6 +179,20 @@ export const sellerSignUpSchema = z
       errorMap: () => ({ message: "Please select a platform: LinkedIn, Facebook, or Instagram." }),
     }),
     username: z.string({ required_error: "Please enter your username or profile link." }),
+     companyName: z
+                .string()
+                .trim()
+                .max(120, { message: 'Company name cannot exceed 120 characters' })
+                .transform((val) => (val === '' ? null : val))
+                .nullable()
+                .optional(),
+            city: z
+                .string()
+                .trim()
+                .max(80, { message: 'City cannot exceed 80 characters' })
+                .transform((val) => (val === '' ? null : val))
+                .nullable()
+                .optional(),
     // backward compatibility aliases
     socialPlatform: z.string().optional(),
     socialMediaId: z.string().optional(),
