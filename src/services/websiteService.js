@@ -441,3 +441,65 @@ export const adminReviewWebsiteListing = async (listingId, reviewData) => {
     throw toError(error, "Failed to review website listing.");
   }
 };
+
+export const getPublicSellerProfile = async (slug, params = {}) => {
+  try {
+    const { data } = await api.get(`/v1/public/sellers/${slug}`, { params });
+    return data;
+  } catch (error) {
+    throw toError(error, "Failed to fetch seller public profile.");
+  }
+};
+
+export const getPublicInhouseWebsites = async (params = {}) => {
+  try {
+    const { data } = await api.get("/v1/public/inhouse-websites", { params });
+    return data;
+  } catch (error) {
+    throw toError(error, "Failed to fetch in-house websites.");
+  }
+};
+
+export const getAdminInhouseWebsites = async (params = {}) => {
+  try {
+    const { data } = await api.get("/v1/admin/inhouse-websites", { params });
+    return data;
+  } catch (error) {
+    throw toError(error, "Failed to fetch in-house websites.");
+  }
+};
+
+export const createAdminInhouseWebsite = async (formData) => {
+  try {
+    const config =
+      formData instanceof FormData
+        ? { headers: { "Content-Type": "multipart/form-data" } }
+        : {};
+    const { data } = await api.post("/v1/admin/inhouse-websites", formData, config);
+    return data;
+  } catch (error) {
+    throw toError(error, "Failed to create in-house website.");
+  }
+};
+
+export const updateAdminInhouseWebsite = async (slug, formData) => {
+  try {
+    const config =
+      formData instanceof FormData
+        ? { headers: { "Content-Type": "multipart/form-data" } }
+        : {};
+    const { data } = await api.patch(`/v1/admin/inhouse-websites/${slug}`, formData, config);
+    return data;
+  } catch (error) {
+    throw toError(error, "Failed to update in-house website.");
+  }
+};
+
+export const deleteAdminInhouseWebsite = async (slug) => {
+  try {
+    const { data } = await api.delete(`/v1/admin/inhouse-websites/${slug}`);
+    return data;
+  } catch (error) {
+    throw toError(error, "Failed to delete in-house website.");
+  }
+};

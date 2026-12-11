@@ -54,27 +54,25 @@ export const addWebsiteSchema = z.object({
           .trim()
           .min(2, "Category must be at least 2 characters long")
           .max(80, "Category cannot exceed 80 characters"),
-        subCategories: z
-          .array(
+          subCategories: z
+        .array(
             z
-              .string()
-              .trim()
-              .min(2, "Subcategory must be at least 2 characters long")
-              .max(80, "Subcategory cannot exceed 80 characters"),
+                .string()
+                .trim()
+                .min(2, 'Subcategory must be at least 2 characters long')
+                .max(80, 'Subcategory cannot exceed 80 characters'),
             {
-              error: "Subcategories must be a list of strings",
-              required_error: "At least 1 subcategory is required",
+                error: 'Subcategories must be a list of strings'
             }
-          )
-          .min(1, "Please select or enter at least 1 subcategory")
-          .transform(deduplicatePreserveOrder),
+        )
+        .optional()
+        .default([])
+        .transform(deduplicatePreserveOrder)
       }),
       {
         error: "Categories must be an array of { category, subCategories } objects",
-        required_error: "At least 1 category with subcategories is required",
       }
     )
-    .min(1, "Please select or enter at least 1 category with subcategories")
     .superRefine((items, ctx) => {
       const seen = new Set();
       items.forEach((item, idx) => {
@@ -121,11 +119,11 @@ export const addWebsiteSchema = z.object({
         .max(80, "Subcategory cannot exceed 80 characters"),
       {
         error: "Subcategories must be a list of strings",
-        required_error: "At least 1 subcategory is required",
       }
     )
-    .min(1, "Please select or enter at least 1 subcategory")
-    .transform(deduplicatePreserveOrder),
+    .transform(deduplicatePreserveOrder)
+    .optional()
+    .default([]),
 
   countries: z
     .array(
@@ -354,7 +352,6 @@ export const updateWebsiteSchema = z
       .optional(),
     subCategories: z
       .array(z.string().trim().min(1))
-      .min(1, "Please select at least 1 subcategory")
       .transform((arr) => [...new Set(arr)])
       .optional(),
     country: z

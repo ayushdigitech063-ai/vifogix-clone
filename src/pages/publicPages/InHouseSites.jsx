@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { ExternalLink, Gauge, ShieldCheck, Loader2 } from "lucide-react";
-import { getPublicPortfolioList } from "../../services/websiteService";
+import { getPublicInhouseWebsites } from "../../services/websiteService";
 
 const InHouseSites = () => {
   const [sites, setSites] = useState([]);
@@ -11,7 +11,7 @@ const InHouseSites = () => {
     let active = true;
     const fetchSites = async () => {
       try {
-        const res = await getPublicPortfolioList();
+        const res = await getPublicInhouseWebsites();
         if (!active) return;
         const rawData = res?.data;
         const list = Array.isArray(rawData)
@@ -35,17 +35,17 @@ const InHouseSites = () => {
             .map((item, idx) => ({
               id: item._id || item.id || idx,
               slug: item.slug || item._id || item.id || "",
-              title: item.title || "Portfolio Website",
-              domain: item.displayDomain || item.domainUrl || "",
-              url: item.domainUrl || "#",
+              title: item.title || item.domain || "In-House Website",
+              domain: item.domain || item.displayDomain || item.domainUrl || "",
+              url: item.domain ? `https://${item.domain}` : item.domainUrl || "#",
               description: item.description || "",
-              category: item.category || "General",
-              subCategory: item.subCategory || null,
+              category: item.categories?.[0]?.category || item.category || "General",
+              subCategory: item.categories?.[0]?.subCategories?.[0] || item.subCategory || null,
               image: item.thumbnail || "",
               inhouse: {
-                DA: item.inhouse?.DA ?? "—",
-                PA: item.inhouse?.PA ?? "—",
-                SS: item.inhouse?.SS ?? "—",
+                DA: item.mozDA ?? item.inhouse?.DA ?? "—",
+                PA: item.ahrefsDR ?? item.inhouse?.PA ?? "—",
+                SS: item.semrushAS ?? item.inhouse?.SS ?? "—",
               },
             }));
           setSites(mapped);
@@ -122,7 +122,6 @@ const InHouseSites = () => {
                     >
                       <Link
                         to={`/website/${site.slug}`}
-                        state={{ isPortfolio: true }}
                         className="hover:underline"
                       >
                         {site.domain}

@@ -95,7 +95,7 @@ const AddWebsite = () => {
     domainAge: "",
     // Commercial Details
     price: "",
-    contentWritingPrice: "0",
+    contentWritingPrice: "",
     turnaroundDays: 3,
     maxLinksAllowed: 2,
     linkType: "DoFollow",
@@ -187,7 +187,7 @@ const AddWebsite = () => {
             monthlyTraffic: site.monthlyTraffic || "",
             domainAge: site.domainAge || "",
             price: site.price ?? "",
-            contentWritingPrice: site.contentWritingPrice ?? "0",
+            contentWritingPrice: site.contentWritingPrice ?? "",
             turnaroundDays: site.turnaroundDays ?? 3,
             maxLinksAllowed: site.maxLinksAllowed ?? 2,
             linkType: site.linkType || "DoFollow",
@@ -359,7 +359,7 @@ const AddWebsite = () => {
       : form.subCategories;
 
     const groups = [...(form.categories || [])];
-    if (activeCategory && activeSubs.length > 0) {
+    if (activeCategory) {
       const existingIdx = groups.findIndex(
         (g) => g.category.toLowerCase() === activeCategory.toLowerCase()
       );
@@ -390,10 +390,6 @@ const AddWebsite = () => {
 
     if (!activeCategory) {
       toast.error("Please select or enter a category first.");
-      return;
-    }
-    if (activeSubs.length === 0) {
-      toast.error("Please select or enter at least 1 subcategory.");
       return;
     }
 
@@ -710,7 +706,7 @@ const AddWebsite = () => {
         monthlyTraffic: form.monthlyTraffic.trim() || null,
         domainAge: form.domainAge.trim() || null,
         price: Number(form.price),
-        contentWritingPrice: Number(form.contentWritingPrice || 0),
+        contentWritingPrice: Number(form.contentWritingPrice),
         linkInsertionPrice:
           form.linkInsertionPrice !== "" && form.linkInsertionPrice !== null
             ? Number(form.linkInsertionPrice)
@@ -1133,7 +1129,7 @@ const AddWebsite = () => {
                   htmlFor="subCategories"
                   className="block text-xs font-semibold text-fg mb-1.5"
                 >
-                  Subcategory <span className="text-accent-red">*</span>
+                  Subcategory <span className="text-[11px] font-normal text-muted">(Optional)</span>
                 </label>
               
               {!form.category ? (
@@ -1804,9 +1800,7 @@ const AddWebsite = () => {
                   id="contentWritingPrice"
                   name="contentWritingPrice"
                   type="number"
-                  step="0.01"
-                  min="0"
-                  placeholder="0.00"
+                  placeholder="79.00"
                   value={form.contentWritingPrice}
                   onChange={handleChange}
                   className={`w-full rounded-xl border bg-surface pl-8 pr-4 py-2.5 text-sm text-fg outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20 ${

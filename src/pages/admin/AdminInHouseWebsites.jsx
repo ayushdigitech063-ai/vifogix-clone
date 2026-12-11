@@ -1,838 +1,677 @@
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useState, useEffect, useCallback } from "react";
 import {
-  Building2,
   Plus,
-  RefreshCw,
   Search,
-  CheckCircle2,
-  XCircle,
-  Loader2,
+  Edit3,
   Trash2,
-  Eye,
-  Edit,
   X,
-  ExternalLink,
+  Loader2,
+  Globe,
   Upload,
-  ChevronLeft,
-  ChevronRight,
 } from "lucide-react";
-import PageHeader from "../../components/admin/layout/PageHeader";
 import {
-  getAdminPortfolioList,
-  getAdminPortfolioDetails,
-  createPortfolio,
-  modifyPortfolio,
-  removePortfolio,
-  updatePortfolioStatus,
+  getAdminInhouseWebsites,
+  createAdminInhouseWebsite,
+  updateAdminInhouseWebsite,
+  deleteAdminInhouseWebsite,
+  getMainCategories,
+  getSubCategoriesByCategory,
+  getCountriesDropdown,
+  getLanguagesDropdown,
 } from "../../services/websiteService";
 import { useToast } from "../../hooks/useToast";
 
-const initialFormState = {
-  title: "",
-  domainUrl: "",
-  displayDomain: "",
-  category: "General",
-  subCategory: "",
+const INITIAL_FORM = {
+  domain: "",
+  category: "",
+  subCategories: [],
+  categories: [],
+  countries: [],
+  languages: [],
+  price: "",
+  contentWritingPrice: "",
+  linkInsertionPrice: "",
+  turnaroundDays: "3",
+  maxLinksAllowed: "2",
+  linkType: "DoFollow",
+  samplePostUrl: "",
   description: "",
-  DA: "",
-  PA: "",
-  SS: "",
-  order: 1,
+  mozDA: "",
+  ahrefsDR: "",
+  semrushAS: "",
+  monthlyTraffic: "",
+  semrushTraffic: "",
+  ahrefsTraffic: "",
+  followedBacklinks: "",
+  noFollowedBacklinks: "",
+  domainAge: "",
+  totalDeals: "",
+  allowAdult: false,
+  allowGambling: false,
+  allowCasinoBetting: false,
+  showOnLandingPage: false,
+  status: "ACTIVE",
 };
 
 const AdminInHouseWebsites = () => {
   const toast = useToast();
-  const fileInputRef = useRef(null);
-
-  const [projects, setProjects] = useState([]);
+  const [websites, setWebsites] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [actionLoading, setActionLoading] = useState(false);
-  const [deletingId, setDeletingId] = useState(null);
-  const [togglingId, setTogglingId] = useState(null);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [modalOpen, setModalOpen] = useState(false);
+  const [editingSlug, setEditingSlug] = useState(null);
+  const [saving, setSaving] = useState(false);
+  const [deletingSlug, setDeletingSlug] = useState(null);
 
-  // Filters & Pagination
-  const [search, setSearch] = useState("");
-  const [statusFilter, setStatusFilter] = useState("ALL");
-  const [page, setPage] = useState(1);
-  const pageSize = 10;
-
-  // View Modal
-  const [viewModalOpen, setViewModalOpen] = useState(false);
-  const [viewLoading, setViewLoading] = useState(false);
-  const [selectedProject, setSelectedProject] = useState(null);
-
-  // Create / Edit Modal
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [editingIdentifier, setEditingIdentifier] = useState(null);
-  const [formData, setFormData] = useState(initialFormState);
+  const [form, setForm] = useState(INITIAL_FORM);
   const [thumbnailFile, setThumbnailFile] = useState(null);
   const [thumbnailPreview, setThumbnailPreview] = useState("");
 
-  const fetchProjects = useCallback(async () => {
+  const [categoriesList, setCategoriesList] = useState([]);
+  const [subCategoriesList, setSubCategoriesList] = useState([]);
+  const [countriesList, setCountriesList] = useState([]);
+  const [languagesList, setLanguagesList] = useState([]);
+
+  const fetchWebsites = useCallback(async () => {
+    setLoading(true);
     try {
-      setLoading(true);
-      const res = await getAdminPortfolioList();
-      const rawData = res?.data;
-      const list = Array.isArray(rawData)
-        ? rawData
-        : rawData?.projects ||
-          rawData?.portfolios ||
-          rawData?.portfolio ||
-          rawData?.websites ||
-          (rawData && typeof rawData === "object"
-            ? Object.values(rawData).find((v) => Array.isArray(v))
-            : null) ||
-          (Array.isArray(res) ? res : []);
-      setProjects(Array.isArray(list) ? list : []);
+      const res = await getAdminInhouseWebsites();
+      const list =
+        res?.data?.websites ||
+        res?.data?.docs ||
+        (Array.isArray(res?.data) ? res.data : []);
+      setWebsites(Array.isArray(list) ? list : []);
     } catch (err) {
-      toast.error(err.message || "Failed to load portfolio websites.");
+      toast.error(err.message || "Failed to load in-house websites.");
+      setWebsites([]);
     } finally {
       setLoading(false);
     }
   }, [toast]);
 
   useEffect(() => {
-    fetchProjects();
-  }, [fetchProjects]);
+    fetchWebsites();
+    getMainCategories()
+      .then((res) => {
+        const list = Array.isArray(res) ? res : res?.data || [];
+        setCategoriesList(list.map((c) => c.name || c).filter(Boolean));
+      })
+      .catch(() => {});
+    getCountriesDropdown()
+      .then((res) => {
+        const list = Array.isArray(res) ? res : res?.data?.countries || res?.data || [];
+        setCountriesList(list.map((c) => c.name || c).filter(Boolean));
+      })
+      .catch(() => {});
+    getLanguagesDropdown()
+      .then((res) => {
+        const list = Array.isArray(res) ? res : res?.data?.languages || res?.data || [];
+        setLanguagesList(list.map((l) => l.name || l).filter(Boolean));
+      })
+      .catch(() => {});
+  }, [fetchWebsites]);
 
-  const handleOpenAddModal = () => {
-    setEditingIdentifier(null);
-    setFormData(initialFormState);
+  useEffect(() => {
+    if (!form.category) {
+      setSubCategoriesList([]);
+      return;
+    }
+    getSubCategoriesByCategory(form.category)
+      .then((subs) => setSubCategoriesList(Array.isArray(subs) ? subs : []))
+      .catch(() => setSubCategoriesList([]));
+  }, [form.category]);
+
+  const openCreateModal = () => {
+    setEditingSlug(null);
+    setForm(INITIAL_FORM);
     setThumbnailFile(null);
     setThumbnailPreview("");
-    if (fileInputRef.current) fileInputRef.current.value = "";
-    setIsModalOpen(true);
+    setModalOpen(true);
   };
 
-  const handleOpenEditModal = async (item) => {
-    const identifier = item.slug || item._id || item.id;
-    setEditingIdentifier(identifier);
+  const openEditModal = (site) => {
+    setEditingSlug(site.slug || site._id);
+    const allCountries = [site.country, ...(site.otherCountries || [])].filter(Boolean);
+    setForm({
+      domain: site.domain || "",
+      category: "",
+      subCategories: [],
+      categories: Array.isArray(site.categories) ? site.categories : [],
+      countries: allCountries,
+      languages: Array.isArray(site.languages) ? site.languages : [],
+      price: site.price ?? "",
+      contentWritingPrice: site.contentWritingPrice ?? "0",
+      linkInsertionPrice: site.linkInsertionPrice ?? "",
+      turnaroundDays: site.turnaroundDays ?? "3",
+      maxLinksAllowed: site.maxLinksAllowed ?? "2",
+      linkType: site.linkType || "DoFollow",
+      samplePostUrl: site.samplePostUrl || "",
+      description: site.description || "",
+      mozDA: site.mozDA ?? "",
+      ahrefsDR: site.ahrefsDR ?? "",
+      semrushAS: site.semrushAS ?? "",
+      monthlyTraffic: site.monthlyTraffic || "",
+      semrushTraffic: site.semrushTraffic || "",
+      ahrefsTraffic: site.ahrefsTraffic || "",
+      followedBacklinks: site.followedBacklinks || "",
+      noFollowedBacklinks: site.noFollowedBacklinks || "",
+      domainAge: site.domainAge || "",
+      totalDeals: site.totalDeals ?? "0",
+      allowAdult: Boolean(site.allowAdult),
+      allowGambling: Boolean(site.allowGambling),
+      allowCasinoBetting: Boolean(site.allowCasinoBetting),
+      showOnLandingPage: Boolean(site.showOnLandingPage),
+      status: site.status || "ACTIVE",
+    });
     setThumbnailFile(null);
-    if (fileInputRef.current) fileInputRef.current.value = "";
-    setIsModalOpen(true);
-
-    try {
-      const res = await getAdminPortfolioDetails(identifier);
-      const detail = res?.data?.project || res?.data?.portfolio || res?.data || res || item;
-      setFormData({
-        title: detail.title || "",
-        domainUrl: detail.domainUrl || "",
-        displayDomain: detail.displayDomain || "",
-        category: detail.category || "General",
-        subCategory: detail.subCategory || "",
-        description: detail.description || "",
-        DA: detail.inhouse?.DA ?? "",
-        PA: detail.inhouse?.PA ?? "",
-        SS: detail.inhouse?.SS ?? "",
-        order: detail.order ?? 1,
-      });
-      setThumbnailPreview(detail.thumbnail || "");
-    } catch {
-      setFormData({
-        title: item.title || "",
-        domainUrl: item.domainUrl || "",
-        displayDomain: item.displayDomain || "",
-        category: item.category || "General",
-        subCategory: item.subCategory || "",
-        description: item.description || "",
-        DA: item.inhouse?.DA ?? "",
-        PA: item.inhouse?.PA ?? "",
-        SS: item.inhouse?.SS ?? "",
-        order: item.order ?? 1,
-      });
-      setThumbnailPreview(item.thumbnail || "");
-    }
+    setThumbnailPreview(site.thumbnail || "");
+    setModalOpen(true);
   };
 
-  const handleViewDetails = async (item) => {
-    const identifier = item.slug || item._id || item.id;
-    setSelectedProject(item);
-    setViewModalOpen(true);
-    setViewLoading(true);
-    try {
-      const res = await getAdminPortfolioDetails(identifier);
-      const detail = res?.data?.project || res?.data?.portfolio || res?.data || res;
-      if (detail) setSelectedProject(detail);
-    } catch (err) {
-      toast.error(err.message || "Failed to fetch portfolio details.");
-    } finally {
-      setViewLoading(false);
-    }
+  const handleChange = (e) => {
+    const { name, value, type, checked } = e.target;
+    setForm((prev) => ({
+      ...prev,
+      [name]: type === "checkbox" ? checked : value,
+      ...(name === "category" ? { subCategories: [] } : {}),
+    }));
   };
 
-  const handleFileChange = (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    setThumbnailFile(file);
-    setThumbnailPreview(URL.createObjectURL(file));
+  const toggleArrayItem = (field, item) => {
+    if (!item) return;
+    setForm((prev) => {
+      const list = prev[field] || [];
+      const exists = list.includes(item);
+      return {
+        ...prev,
+        [field]: exists ? list.filter((x) => x !== item) : [...list, item],
+      };
+    });
   };
 
-  const handleSave = async (e) => {
-    e.preventDefault();
-
-    if (!formData.title.trim() || !formData.domainUrl.trim() || !formData.category.trim()) {
-      toast.error("Title, Domain URL, and Category are required.");
-      return;
-    }
-
-    if (!editingIdentifier && !thumbnailFile) {
-      toast.error("Please select a thumbnail image.");
-      return;
-    }
-
-    const derivedDisplayDomain =
-      formData.displayDomain.trim() ||
-      formData.domainUrl
-        .trim()
-        .replace(/^https?:\/\//i, "")
-        .replace(/^www\./i, "")
-        .split("/")[0];
-
-    const payload = new FormData();
-    payload.append("title", formData.title.trim());
-    payload.append("domainUrl", formData.domainUrl.trim());
-    payload.append("displayDomain", derivedDisplayDomain);
-    payload.append("category", formData.category.trim());
-    if (formData.subCategory.trim()) {
-      payload.append("subCategory", formData.subCategory.trim());
-    }
-    payload.append("description", formData.description.trim());
-    payload.append("order", String(Number(formData.order) || 1));
-    if (formData.DA !== "") payload.append("inhouse[DA]", String(Number(formData.DA)));
-    if (formData.PA !== "") payload.append("inhouse[PA]", String(Number(formData.PA)));
-    if (formData.SS !== "") payload.append("inhouse[SS]", String(Number(formData.SS)));
-    if (thumbnailFile) {
-      payload.append("thumbnail", thumbnailFile);
-    }
-
-    try {
-      setActionLoading(true);
-      if (editingIdentifier) {
-        const res = await modifyPortfolio(editingIdentifier, payload);
-        toast.success(res?.message || "Portfolio website updated successfully.");
+  const buildCategories = () => {
+    const groups = [...(form.categories || [])];
+    const cat = form.category.trim();
+    if (cat) {
+      const idx = groups.findIndex((g) => g.category.toLowerCase() === cat.toLowerCase());
+      if (idx >= 0) {
+        groups[idx] = {
+          category: groups[idx].category,
+          subCategories: Array.from(new Set([...(groups[idx].subCategories || []), ...form.subCategories])),
+        };
       } else {
-        const res = await createPortfolio(payload);
-        toast.success(res?.message || "Portfolio website created successfully.");
+        groups.push({ category: cat, subCategories: form.subCategories });
       }
-      setIsModalOpen(false);
-      await fetchProjects();
-    } catch (err) {
-      toast.error(err.message || "Failed to save portfolio website.");
-    } finally {
-      setActionLoading(false);
     }
+    return groups;
   };
 
-  const handleToggleStatus = async (item) => {
-    const identifier = item.slug || item._id || item.id;
-    if (!identifier) return;
-    const nextActive = !(item.isActive !== false);
+  const handleAddCategoryGroup = () => {
+    if (!form.category.trim()) {
+      toast.error("Select a category first.");
+      return;
+    }
+    setForm((prev) => ({
+      ...prev,
+      categories: buildCategories(),
+      category: "",
+      subCategories: [],
+    }));
+  };
 
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    const categories = buildCategories();
+    if (categories.length === 0) {
+      toast.error("Please select at least 1 category.");
+      return;
+    }
+    if (form.countries.length === 0) {
+      toast.error("Please select at least 1 country.");
+      return;
+    }
+    if (form.languages.length === 0) {
+      toast.error("Please select at least 1 language.");
+      return;
+    }
+
+    const fd = new FormData();
+    if (!editingSlug) fd.append("domain", form.domain.trim());
+    if (editingSlug) fd.append("status", form.status);
+    fd.append("categories", JSON.stringify(categories));
+    fd.append("countries", JSON.stringify(form.countries));
+    fd.append("languages", JSON.stringify(form.languages));
+    fd.append("price", String(form.price));
+    fd.append("contentWritingPrice", String(form.contentWritingPrice || 0));
+    if (form.linkInsertionPrice !== "") fd.append("linkInsertionPrice", String(form.linkInsertionPrice));
+    fd.append("turnaroundDays", String(form.turnaroundDays || 3));
+    fd.append("maxLinksAllowed", String(form.maxLinksAllowed || 2));
+    fd.append("linkType", form.linkType || "DoFollow");
+    if (form.samplePostUrl.trim()) fd.append("samplePostUrl", form.samplePostUrl.trim());
+    if (form.description.trim()) fd.append("description", form.description.trim());
+    if (form.mozDA !== "") fd.append("mozDA", String(form.mozDA));
+    if (form.ahrefsDR !== "") fd.append("ahrefsDR", String(form.ahrefsDR));
+    if (form.semrushAS !== "") fd.append("semrushAS", String(form.semrushAS));
+    if (form.monthlyTraffic.trim()) fd.append("monthlyTraffic", form.monthlyTraffic.trim());
+    if (form.semrushTraffic.trim()) fd.append("semrushTraffic", form.semrushTraffic.trim());
+    if (form.ahrefsTraffic.trim()) fd.append("ahrefsTraffic", form.ahrefsTraffic.trim());
+    if (form.followedBacklinks.trim()) fd.append("followedBacklinks", form.followedBacklinks.trim());
+    if (form.noFollowedBacklinks.trim()) fd.append("noFollowedBacklinks", form.noFollowedBacklinks.trim());
+    if (form.domainAge.trim()) fd.append("domainAge", form.domainAge.trim());
+    fd.append("totalDeals", String(form.totalDeals || 0));
+    fd.append("allowAdult", String(Boolean(form.allowAdult)));
+    fd.append("allowGambling", String(Boolean(form.allowGambling)));
+    fd.append("allowCasinoBetting", String(Boolean(form.allowCasinoBetting)));
+    fd.append("showOnLandingPage", String(Boolean(form.showOnLandingPage)));
+    if (thumbnailFile) fd.append("thumbnail", thumbnailFile);
+
+    setSaving(true);
     try {
-      setTogglingId(identifier);
-      const res = await updatePortfolioStatus(identifier, { isActive: nextActive });
-      setProjects((prev) =>
-        prev.map((p) =>
-          (p.slug || p._id || p.id) === identifier ? { ...p, isActive: nextActive } : p
-        )
-      );
-      toast.success(res?.message || `Website marked as ${nextActive ? "active" : "inactive"}.`);
+      if (editingSlug) {
+        await updateAdminInhouseWebsite(editingSlug, fd);
+        toast.success("In-house website updated.");
+      } else {
+        await createAdminInhouseWebsite(fd);
+        toast.success("In-house website created.");
+      }
+      setModalOpen(false);
+      fetchWebsites();
     } catch (err) {
-      toast.error(err.message || "Failed to update status.");
+      toast.error(err.message || "Failed to save in-house website.");
     } finally {
-      setTogglingId(null);
+      setSaving(false);
     }
   };
 
-  const handleDelete = async (item) => {
-    const identifier = item.slug || item._id || item.id;
-    if (!identifier) return;
-    if (!window.confirm(`Are you sure you want to delete "${item.title}"?`)) return;
-
+  const handleDelete = async (slug) => {
+    if (!window.confirm(`Delete in-house website ${slug}?`)) return;
+    setDeletingSlug(slug);
     try {
-      setDeletingId(identifier);
-      const res = await removePortfolio(identifier);
-      setProjects((prev) =>
-        prev.filter((p) => (p.slug || p._id || p.id) !== identifier)
-      );
-      toast.success(res?.message || "Portfolio website deleted successfully.");
+      await deleteAdminInhouseWebsite(slug);
+      setWebsites((prev) => prev.filter((w) => (w.slug || w._id) !== slug));
+      toast.success("In-house website deleted.");
     } catch (err) {
-      toast.error(err.message || "Failed to delete portfolio website.");
+      toast.error(err.message || "Failed to delete in-house website.");
     } finally {
-      setDeletingId(null);
+      setDeletingSlug(null);
     }
   };
 
-  const filteredProjects = projects.filter((item) => {
-    const matchesSearch =
-      !search ||
-      (item.title || "").toLowerCase().includes(search.toLowerCase()) ||
-      (item.displayDomain || item.domainUrl || "").toLowerCase().includes(search.toLowerCase());
-    if (!matchesSearch) return false;
-
-    const isItemActive = item.isActive !== false;
-    if (statusFilter === "ACTIVE") return isItemActive;
-    if (statusFilter === "INACTIVE") return !isItemActive;
-    return true;
-  });
-
-  const totalPages = Math.ceil(filteredProjects.length / pageSize) || 1;
-  const paginatedProjects = filteredProjects.slice((page - 1) * pageSize, page * pageSize);
+  const filtered = websites.filter((w) =>
+    !searchTerm.trim() || w.domain?.toLowerCase().includes(searchTerm.trim().toLowerCase())
+  );
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <PageHeader
-          title="In House Websites"
-          description="Manage your in-house portfolio websites, metrics, and visibility."
-        />
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={fetchProjects}
-            disabled={loading}
-            className="flex items-center gap-1.5 rounded-lg border border-border bg-white px-3 py-2 text-xs font-semibold text-fg hover:border-primary hover:text-primary disabled:opacity-50"
-          >
-            <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
-            Refresh
-          </button>
-          <button
-            type="button"
-            onClick={handleOpenAddModal}
-            className="flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-xs font-semibold text-white shadow-xs hover:bg-primary-light"
-          >
-            <Plus className="h-4 w-4" />
-            Add In House Website
-          </button>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h1 className="text-xl font-bold text-fg">In-House Websites</h1>
+          <p className="mt-1 text-xs text-gray-500">Manage admin in-house websites and landing page showcase.</p>
         </div>
+        <button
+          type="button"
+          onClick={openCreateModal}
+          className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-white hover:opacity-90 cursor-pointer"
+        >
+          <Plus className="h-4 w-4" />
+          Add In-House Website
+        </button>
       </div>
 
-      {/* Filters */}
-      <div className="flex flex-col gap-3 rounded-xl border border-border bg-white p-4 shadow-xs sm:flex-row sm:items-center sm:justify-between">
-        <div className="relative flex-1 max-w-md">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+      <div className="rounded-2xl border border-border bg-white p-4 shadow-xs">
+        <div className="relative max-w-xs">
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
           <input
             type="text"
-            value={search}
-            onChange={(e) => {
-              setSearch(e.target.value);
-              setPage(1);
-            }}
-            placeholder="Search by title or domain..."
-            className="w-full rounded-lg border border-border py-2 pl-9 pr-3 text-xs text-fg focus:border-primary focus:outline-hidden"
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            placeholder="Search by domain..."
+            className="w-full rounded-xl border border-border bg-gray-50 py-2 pl-9 pr-3 text-xs text-fg focus:border-primary focus:bg-white focus:outline-none"
           />
-        </div>
-
-        <div className="flex items-center gap-2">
-          <span className="text-xs font-medium text-gray-500">Status:</span>
-          <select
-            value={statusFilter}
-            onChange={(e) => {
-              setStatusFilter(e.target.value);
-              setPage(1);
-            }}
-            className="rounded-lg border border-border bg-white px-3 py-2 text-xs font-medium text-fg focus:border-primary focus:outline-hidden"
-          >
-            <option value="ALL">All Statuses</option>
-            <option value="ACTIVE">Active Only</option>
-            <option value="INACTIVE">Inactive Only</option>
-          </select>
         </div>
       </div>
 
-      {/* Table */}
       <div className="overflow-hidden rounded-2xl border border-border bg-white shadow-xs">
-        {loading ? (
-          <div className="flex min-h-[300px] flex-col items-center justify-center p-8">
-            <Loader2 className="h-8 w-8 animate-spin text-primary" />
-            <span className="mt-3 text-xs font-medium text-gray-500">
-              Loading in-house websites...
-            </span>
-          </div>
-        ) : paginatedProjects.length === 0 ? (
-          <div className="flex min-h-[300px] flex-col items-center justify-center p-8 text-center">
-            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-cream text-primary">
-              <Building2 className="h-6 w-6" />
-            </div>
-            <h3 className="mt-3 text-base font-bold text-fg">No In House Websites Found</h3>
-            <p className="mt-1 max-w-sm text-xs text-gray-500">
-              {search || statusFilter !== "ALL"
-                ? "Try adjusting your search or filter criteria."
-                : "Get started by adding your first in-house portfolio website."}
-            </p>
-            <button
-              type="button"
-              onClick={handleOpenAddModal}
-              className="mt-4 flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-xs font-semibold text-white shadow-xs hover:bg-primary-light"
-            >
-              <Plus className="h-4 w-4" />
-              Add In House Website
-            </button>
-          </div>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="border-b border-border bg-gray-50/75 text-[11px] font-bold uppercase tracking-wider text-gray-500">
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-xs">
+            <thead className="border-b border-border bg-gray-50 text-[11px] font-semibold uppercase tracking-wider text-gray-500">
+              <tr>
+                <th className="px-5 py-3.5">Domain</th>
+                <th className="px-5 py-3.5">Price</th>
+                <th className="px-5 py-3.5">Metrics (DR/DA/AS)</th>
+                <th className="px-5 py-3.5">Landing</th>
+                <th className="px-5 py-3.5 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-border">
+              {loading ? (
                 <tr>
-                  <th className="px-5 py-3">Website</th>
-                  <th className="px-5 py-3">Category</th>
-                  <th className="px-5 py-3">Metrics (DA / PA / SS)</th>
-                  <th className="px-5 py-3">Order</th>
-                  <th className="px-5 py-3">Status</th>
-                  <th className="px-5 py-3 text-right">Actions</th>
+                  <td colSpan={5} className="px-5 py-12 text-center text-gray-400">
+                    <Loader2 className="mx-auto h-6 w-6 animate-spin text-primary" />
+                  </td>
                 </tr>
-              </thead>
-              <tbody className="divide-y divide-border/60">
-                {paginatedProjects.map((item) => {
-                  const identifier = item.slug || item._id || item.id;
-                  const isItemActive = item.isActive !== false;
-                  const isToggling = togglingId === identifier;
-                  const isDeleting = deletingId === identifier;
-
+              ) : filtered.length === 0 ? (
+                <tr>
+                  <td colSpan={5} className="px-5 py-12 text-center text-gray-400">
+                    <Globe className="mx-auto mb-2 h-8 w-8 text-gray-300" />
+                    <p>No in-house websites found</p>
+                  </td>
+                </tr>
+              ) : (
+                filtered.map((site) => {
+                  const slug = site.slug || site._id;
                   return (
-                    <tr key={identifier} className="transition-colors hover:bg-gray-50/60">
+                    <tr key={site._id || slug} className="hover:bg-gray-50/70">
+                      <td className="px-5 py-3.5 font-semibold text-fg">{site.domain}</td>
+                      <td className="px-5 py-3.5 font-semibold text-fg">${site.price ?? 0}</td>
+                      <td className="px-5 py-3.5 text-gray-600">
+                        {site.ahrefsDR ?? "—"} / {site.mozDA ?? "—"} / {site.semrushAS ?? "—"}
+                      </td>
                       <td className="px-5 py-3.5">
-                        <div className="flex items-center gap-3">
-                          {item.thumbnail ? (
-                            <img
-                              src={item.thumbnail}
-                              alt={item.title}
-                              className="h-10 w-14 shrink-0 rounded-lg border border-border object-cover"
-                            />
-                          ) : (
-                            <div className="flex h-10 w-14 shrink-0 items-center justify-center rounded-lg border border-border bg-cream text-primary">
-                              <Building2 className="h-4 w-4" />
-                            </div>
-                          )}
-                          <div className="min-w-0">
-                            <p className="font-bold text-fg truncate">{item.title}</p>
-                            <a
-                              href={item.domainUrl || "#"}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1 text-[11px] text-primary hover:underline"
-                            >
-                              <span>{item.displayDomain || item.domainUrl}</span>
-                              <ExternalLink className="h-3 w-3" />
-                            </a>
-                          </div>
-                        </div>
+                        {site.showOnLandingPage ? "Yes" : "No"}
                       </td>
-
-                      <td className="px-5 py-3.5 whitespace-nowrap">
-                        <span className="rounded-md bg-cream px-2 py-0.5 text-[11px] font-semibold text-fg">
-                          {item.category || "General"}
-                        </span>
-                        {item.subCategory && (
-                          <p className="mt-1 text-[11px] text-gray-500">{item.subCategory}</p>
-                        )}
-                      </td>
-
-                      <td className="px-5 py-3.5 whitespace-nowrap font-mono">
-                        <div className="flex items-center gap-1.5">
-                          <span className="rounded bg-emerald-50 px-1.5 py-0.5 text-[11px] font-bold text-emerald-700">
-                            DA {item.inhouse?.DA ?? "—"}
-                          </span>
-                          <span className="rounded bg-primary/10 px-1.5 py-0.5 text-[11px] font-bold text-primary">
-                            PA {item.inhouse?.PA ?? "—"}
-                          </span>
-                          <span className="rounded bg-amber-50 px-1.5 py-0.5 text-[11px] font-bold text-amber-700">
-                            SS {item.inhouse?.SS ?? "—"}
-                          </span>
-                        </div>
-                      </td>
-
-                      <td className="px-5 py-3.5 whitespace-nowrap font-medium text-gray-500">
-                        #{item.order ?? 1}
-                      </td>
-
-                      <td className="px-5 py-3.5 whitespace-nowrap">
+                      <td className="px-5 py-3.5 text-right space-x-2">
                         <button
                           type="button"
-                          onClick={() => handleToggleStatus(item)}
-                          disabled={isToggling}
-                          className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-semibold transition cursor-pointer ${
-                            isItemActive
-                              ? "border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
-                              : "border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100"
-                          } disabled:opacity-50`}
+                          onClick={() => openEditModal(site)}
+                          className="inline-flex items-center gap-1 rounded-lg border border-border px-2.5 py-1 text-[11px] font-semibold text-fg hover:bg-gray-50 cursor-pointer"
                         >
-                          {isToggling ? (
-                            <Loader2 className="h-3 w-3 animate-spin" />
-                          ) : isItemActive ? (
-                            <CheckCircle2 className="h-3 w-3 text-emerald-600" />
-                          ) : (
-                            <XCircle className="h-3 w-3 text-rose-600" />
-                          )}
-                          {isItemActive ? "Active" : "Inactive"}
+                          <Edit3 className="h-3 w-3" /> Edit
                         </button>
-                      </td>
-
-                      <td className="px-5 py-3.5 text-right whitespace-nowrap">
-                        <div className="flex items-center justify-end gap-1.5">
-                          <button
-                            type="button"
-                            onClick={() => handleViewDetails(item)}
-                            className="rounded-lg p-1.5 text-gray-500 hover:bg-cream hover:text-primary"
-                            title="View details"
-                          >
-                            <Eye className="h-4 w-4" />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleOpenEditModal(item)}
-                            className="rounded-lg p-1.5 text-gray-500 hover:bg-cream hover:text-primary"
-                            title="Edit website"
-                          >
-                            <Edit className="h-4 w-4" />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleDelete(item)}
-                            disabled={isDeleting}
-                            className="rounded-lg p-1.5 text-gray-400 hover:bg-red-50 hover:text-red-500 disabled:opacity-50"
-                            title="Delete website"
-                          >
-                            {isDeleting ? (
-                              <Loader2 className="h-4 w-4 animate-spin" />
-                            ) : (
-                              <Trash2 className="h-4 w-4" />
-                            )}
-                          </button>
-                        </div>
+                        <button
+                          type="button"
+                          disabled={deletingSlug === slug}
+                          onClick={() => handleDelete(slug)}
+                          className="inline-flex items-center gap-1 rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1 text-[11px] font-semibold text-rose-700 hover:bg-rose-100 cursor-pointer"
+                        >
+                          <Trash2 className="h-3 w-3" /> Delete
+                        </button>
                       </td>
                     </tr>
                   );
-                })}
-              </tbody>
-            </table>
-          </div>
-        )}
-
-        {/* Pagination */}
-        {totalPages > 1 && (
-          <div className="flex items-center justify-between border-t border-border px-6 py-3.5">
-            <span className="text-xs text-gray-500">
-              Showing {(page - 1) * pageSize + 1} to{" "}
-              {Math.min(page * pageSize, filteredProjects.length)} of {filteredProjects.length}
-            </span>
-            <div className="flex items-center gap-1.5">
-              <button
-                type="button"
-                onClick={() => setPage((p) => Math.max(1, p - 1))}
-                disabled={page === 1}
-                className="rounded-lg border border-border p-1.5 text-gray-500 hover:bg-cream disabled:opacity-40"
-              >
-                <ChevronLeft className="h-4 w-4" />
-              </button>
-              <span className="px-2 text-xs font-semibold text-fg">
-                {page} / {totalPages}
-              </span>
-              <button
-                type="button"
-                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                disabled={page === totalPages}
-                className="rounded-lg border border-border p-1.5 text-gray-500 hover:bg-cream disabled:opacity-40"
-              >
-                <ChevronRight className="h-4 w-4" />
-              </button>
-            </div>
-          </div>
-        )}
+                })
+              )}
+            </tbody>
+          </table>
+        </div>
       </div>
 
-      {/* View Details Modal */}
-      {viewModalOpen && selectedProject && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-lg rounded-2xl border border-border bg-white p-6 shadow-2xl">
-            <div className="flex items-start justify-between border-b border-border pb-4">
-              <div>
-                <span className="text-[11px] font-bold uppercase tracking-wider text-primary">
-                  In-House Portfolio Details
-                </span>
-                <h3 className="mt-0.5 text-lg font-bold text-fg">{selectedProject.title}</h3>
-              </div>
-              <button
-                type="button"
-                onClick={() => setViewModalOpen(false)}
-                className="rounded-lg p-1.5 text-gray-400 hover:bg-cream hover:text-fg"
-              >
+      {modalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 overflow-y-auto">
+          <div className="my-8 w-full max-w-3xl rounded-2xl border border-border bg-white p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between border-b border-border pb-3">
+              <h2 className="text-base font-bold text-fg">
+                {editingSlug ? "Update In-House Website" : "Add In-House Website"}
+              </h2>
+              <button type="button" onClick={() => setModalOpen(false)} className="text-gray-400 hover:text-fg">
                 <X className="h-5 w-5" />
               </button>
             </div>
 
-            {viewLoading ? (
-              <div className="flex items-center justify-center py-10">
-                <Loader2 className="h-6 w-6 animate-spin text-primary" />
-              </div>
-            ) : (
-              <div className="mt-4 space-y-4 text-xs">
-                {selectedProject.thumbnail && (
-                  <img
-                    src={selectedProject.thumbnail}
-                    alt={selectedProject.title}
-                    className="h-44 w-full rounded-xl border border-border object-cover"
-                  />
-                )}
-
-                <div className="grid grid-cols-2 gap-3 rounded-xl bg-cream/40 p-3">
-                  <div>
-                    <span className="font-semibold text-gray-500">Domain:</span>
-                    <p className="mt-0.5 font-bold text-fg">
-                      {selectedProject.displayDomain || selectedProject.domainUrl}
-                    </p>
-                  </div>
-                  <div>
-                    <span className="font-semibold text-gray-500">Category:</span>
-                    <p className="mt-0.5 font-bold text-fg">
-                      {selectedProject.category}
-                      {selectedProject.subCategory ? ` / ${selectedProject.subCategory}` : ""}
-                    </p>
-                  </div>
-                </div>
-
-                {selectedProject.description && (
-                  <div>
-                    <span className="font-semibold text-gray-500">Description:</span>
-                    <p className="mt-1 leading-relaxed text-fg">{selectedProject.description}</p>
-                  </div>
-                )}
-
-                <div className="grid grid-cols-3 gap-2">
-                  <div className="rounded-xl border border-emerald-100 bg-emerald-50/70 p-2.5 text-center">
-                    <p className="text-[10px] font-medium text-emerald-800">DA</p>
-                    <p className="text-sm font-bold text-emerald-700">
-                      {selectedProject.inhouse?.DA ?? "—"}
-                    </p>
-                  </div>
-                  <div className="rounded-xl border border-primary/20 bg-primary/5 p-2.5 text-center">
-                    <p className="text-[10px] font-medium text-primary">PA</p>
-                    <p className="text-sm font-bold text-primary">
-                      {selectedProject.inhouse?.PA ?? "—"}
-                    </p>
-                  </div>
-                  <div className="rounded-xl border border-amber-200 bg-amber-50 p-2.5 text-center">
-                    <p className="text-[10px] font-medium text-amber-800">SS</p>
-                    <p className="text-sm font-bold text-amber-700">
-                      {selectedProject.inhouse?.SS ?? "—"}
-                    </p>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            <div className="mt-6 flex justify-end">
-              <button
-                type="button"
-                onClick={() => setViewModalOpen(false)}
-                className="rounded-xl border border-border bg-white px-4 py-2 text-xs font-semibold text-fg hover:bg-cream"
-              >
-                Close
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Create / Edit Modal */}
-      {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
-          <div className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-border bg-white p-6 shadow-2xl">
-            <div className="flex items-start justify-between border-b border-border pb-4">
-              <div>
-                <span className="text-[11px] font-bold uppercase tracking-wider text-primary">
-                  {editingIdentifier ? "Edit Portfolio Website" : "Create Portfolio Website"}
-                </span>
-                <h3 className="mt-0.5 text-lg font-bold text-fg">
-                  {editingIdentifier ? formData.title || "Update Website" : "Add In House Website"}
-                </h3>
-              </div>
-              <button
-                type="button"
-                onClick={() => setIsModalOpen(false)}
-                className="rounded-lg p-1.5 text-gray-400 hover:bg-cream hover:text-fg"
-              >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-
-            <form onSubmit={handleSave} className="mt-4 space-y-4 text-xs">
+            <form onSubmit={handleSubmit} className="mt-4 space-y-4 text-xs">
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                {!editingSlug ? (
+                  <div>
+                    <label className="block font-semibold text-fg mb-1">Domain *</label>
+                    <input
+                      name="domain"
+                      value={form.domain}
+                      onChange={handleChange}
+                      placeholder="example.com"
+                      required
+                      className="w-full rounded-lg border border-border px-3 py-2"
+                    />
+                  </div>
+                ) : (
+                  <div>
+                    <label className="block font-semibold text-fg mb-1">Status</label>
+                    <select
+                      name="status"
+                      value={form.status}
+                      onChange={handleChange}
+                      className="w-full rounded-lg border border-border px-3 py-2"
+                    >
+                      <option value="ACTIVE">ACTIVE</option>
+                      <option value="SUSPENDED">SUSPENDED</option>
+                    </select>
+                  </div>
+                )}
+
                 <div>
-                  <label className="mb-1 block font-semibold text-fg">
-                    Title <span className="text-accent-red">*</span>
+                  <label className="block font-semibold text-fg mb-1">Thumbnail</label>
+                  <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-border bg-gray-50 px-3 py-2 font-semibold text-fg hover:bg-gray-100">
+                    <Upload className="h-3.5 w-3.5" />
+                    <span>{thumbnailFile ? thumbnailFile.name : "Upload Image"}</span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={(e) => {
+                        const f = e.target.files?.[0];
+                        if (f) {
+                          setThumbnailFile(f);
+                          setThumbnailPreview(URL.createObjectURL(f));
+                        }
+                      }}
+                    />
                   </label>
-                  <input
-                    type="text"
-                    required
-                    value={formData.title}
-                    onChange={(e) => setFormData((p) => ({ ...p, title: e.target.value }))}
-                    placeholder="e.g. Success Business Story"
-                    className="w-full rounded-lg border border-border px-3 py-2 text-fg focus:border-primary focus:outline-hidden"
-                  />
+                  {thumbnailPreview && (
+                    <img src={thumbnailPreview} alt="Preview" className="mt-2 h-12 w-20 rounded object-cover border" />
+                  )}
+                </div>
+
+                {/* Category & Subcategories */}
+                <div>
+                  <label className="block font-semibold text-fg mb-1">Category *</label>
+                  <select
+                    name="category"
+                    value={form.category}
+                    onChange={handleChange}
+                    className="w-full rounded-lg border border-border px-3 py-2"
+                  >
+                    <option value="">Select Category</option>
+                    {categoriesList.map((c) => (
+                      <option key={c} value={c}>{c}</option>
+                    ))}
+                  </select>
                 </div>
 
                 <div>
-                  <label className="mb-1 block font-semibold text-fg">
-                    Domain URL <span className="text-accent-red">*</span>
-                  </label>
-                  <input
-                    type="url"
-                    required
-                    value={formData.domainUrl}
-                    onChange={(e) => setFormData((p) => ({ ...p, domainUrl: e.target.value }))}
-                    placeholder="https://example.com/"
-                    className="w-full rounded-lg border border-border px-3 py-2 text-fg focus:border-primary focus:outline-hidden"
-                  />
-                </div>
-
-                <div>
-                  <label className="mb-1 block font-semibold text-fg">Display Domain</label>
-                  <input
-                    type="text"
-                    value={formData.displayDomain}
-                    onChange={(e) => setFormData((p) => ({ ...p, displayDomain: e.target.value }))}
-                    placeholder="example.com (auto-filled if empty)"
-                    className="w-full rounded-lg border border-border px-3 py-2 text-fg focus:border-primary focus:outline-hidden"
-                  />
-                </div>
-
-                <div>
-                  <label className="mb-1 block font-semibold text-fg">Display Order</label>
-                  <input
-                    type="number"
-                    min="1"
-                    value={formData.order}
-                    onChange={(e) => setFormData((p) => ({ ...p, order: e.target.value }))}
-                    className="w-full rounded-lg border border-border px-3 py-2 text-fg focus:border-primary focus:outline-hidden"
-                  />
-                </div>
-
-                <div>
-                  <label className="mb-1 block font-semibold text-fg">
-                    Category <span className="text-accent-red">*</span>
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={formData.category}
-                    onChange={(e) => setFormData((p) => ({ ...p, category: e.target.value }))}
-                    placeholder="e.g. General"
-                    className="w-full rounded-lg border border-border px-3 py-2 text-fg focus:border-primary focus:outline-hidden"
-                  />
-                </div>
-
-                <div>
-                  <label className="mb-1 block font-semibold text-fg">Subcategory</label>
-                  <input
-                    type="text"
-                    value={formData.subCategory}
-                    onChange={(e) => setFormData((p) => ({ ...p, subCategory: e.target.value }))}
-                    placeholder="e.g. Technology"
-                    className="w-full rounded-lg border border-border px-3 py-2 text-fg focus:border-primary focus:outline-hidden"
-                  />
-                </div>
-              </div>
-
-              {/* In-house Metrics */}
-              <div className="grid grid-cols-3 gap-3">
-                <div>
-                  <label className="mb-1 block font-semibold text-fg">DA</label>
-                  <input
-                    type="number"
-                    min="0"
-                    max="100"
-                    value={formData.DA}
-                    onChange={(e) => setFormData((p) => ({ ...p, DA: e.target.value }))}
-                    placeholder="42"
-                    className="w-full rounded-lg border border-border px-3 py-2 text-fg focus:border-primary focus:outline-hidden"
-                  />
-                </div>
-                <div>
-                  <label className="mb-1 block font-semibold text-fg">PA</label>
-                  <input
-                    type="number"
-                    min="0"
-                    max="100"
-                    value={formData.PA}
-                    onChange={(e) => setFormData((p) => ({ ...p, PA: e.target.value }))}
-                    placeholder="38"
-                    className="w-full rounded-lg border border-border px-3 py-2 text-fg focus:border-primary focus:outline-hidden"
-                  />
-                </div>
-                <div>
-                  <label className="mb-1 block font-semibold text-fg">SS</label>
-                  <input
-                    type="number"
-                    min="0"
-                    max="100"
-                    value={formData.SS}
-                    onChange={(e) => setFormData((p) => ({ ...p, SS: e.target.value }))}
-                    placeholder="1"
-                    className="w-full rounded-lg border border-border px-3 py-2 text-fg focus:border-primary focus:outline-hidden"
-                  />
-                </div>
-              </div>
-
-              {/* Description */}
-              <div>
-                <label className="mb-1 block font-semibold text-fg">Description</label>
-                <textarea
-                  rows={3}
-                  value={formData.description}
-                  onChange={(e) => setFormData((p) => ({ ...p, description: e.target.value }))}
-                  placeholder="Brief description of the publication..."
-                  className="w-full rounded-lg border border-border px-3 py-2 text-fg focus:border-primary focus:outline-hidden"
-                />
-              </div>
-
-              {/* Thumbnail Upload */}
-              <div>
-                <label className="mb-1 block font-semibold text-fg">
-                  Thumbnail {!editingIdentifier && <span className="text-accent-red">*</span>}
-                </label>
-                <div className="flex items-center gap-3">
-                  <input
-                    ref={fileInputRef}
-                    type="file"
-                    accept="image/*"
-                    onChange={handleFileChange}
-                    className="hidden"
-                  />
+                  <label className="block font-semibold text-fg mb-1">Subcategories (Optional)</label>
+                  <select
+                    value=""
+                    onChange={(e) => toggleArrayItem("subCategories", e.target.value)}
+                    disabled={!form.category}
+                    className="w-full rounded-lg border border-border px-3 py-2"
+                  >
+                    <option value="">Add Subcategory</option>
+                    {subCategoriesList.map((s) => (
+                      <option key={s} value={s}>{s}</option>
+                    ))}
+                  </select>
                   <button
                     type="button"
-                    onClick={() => fileInputRef.current?.click()}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-cream/50 px-3 py-2 font-semibold text-fg hover:bg-cream"
+                    onClick={handleAddCategoryGroup}
+                    className="mt-1.5 text-[11px] font-semibold text-primary hover:underline cursor-pointer"
                   >
-                    <Upload className="h-3.5 w-3.5" />
-                    <span>{thumbnailFile ? thumbnailFile.name : "Choose Thumbnail"}</span>
+                    + Add Category Group
                   </button>
-                  {thumbnailPreview && (
-                    <img
-                      src={thumbnailPreview}
-                      alt="Preview"
-                      className="h-10 w-16 rounded-lg border border-border object-cover"
-                    />
-                  )}
+                </div>
+
+                {buildCategories().length > 0 && (
+                  <div className="sm:col-span-2 flex flex-wrap gap-2">
+                    {buildCategories().map((g) => (
+                      <span key={g.category} className="inline-flex items-center gap-1.5 rounded-lg bg-primary/10 px-2.5 py-1 font-semibold text-primary">
+                        {g.category}{g.subCategories?.length ? `: ${g.subCategories.join(", ")}` : ""}
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setForm((p) => ({
+                              ...p,
+                              categories: p.categories.filter((x) => x.category !== g.category),
+                              ...(p.category === g.category ? { category: "", subCategories: [] } : {}),
+                            }))
+                          }
+                        >
+                          <X className="h-3 w-3" />
+                        </button>
+                      </span>
+                    ))}
+                  </div>
+                )}
+
+                {/* Countries & Languages */}
+                <div>
+                  <label className="block font-semibold text-fg mb-1">Countries *</label>
+                  <select
+                    value=""
+                    onChange={(e) => toggleArrayItem("countries", e.target.value)}
+                    className="w-full rounded-lg border border-border px-3 py-2"
+                  >
+                    <option value="">Add Country</option>
+                    {countriesList.map((c) => (
+                      <option key={c} value={c}>{c}</option>
+                    ))}
+                  </select>
+                  <div className="mt-1.5 flex flex-wrap gap-1.5">
+                    {form.countries.map((c) => (
+                      <span key={c} className="inline-flex items-center gap-1 rounded bg-gray-100 px-2 py-0.5">
+                        {c}
+                        <button type="button" onClick={() => toggleArrayItem("countries", c)}><X className="h-3 w-3" /></button>
+                      </span>
+                    ))}
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block font-semibold text-fg mb-1">Languages *</label>
+                  <select
+                    value=""
+                    onChange={(e) => toggleArrayItem("languages", e.target.value)}
+                    className="w-full rounded-lg border border-border px-3 py-2"
+                  >
+                    <option value="">Add Language</option>
+                    {languagesList.map((l) => (
+                      <option key={l} value={l}>{l}</option>
+                    ))}
+                  </select>
+                  <div className="mt-1.5 flex flex-wrap gap-1.5">
+                    {form.languages.map((l) => (
+                      <span key={l} className="inline-flex items-center gap-1 rounded bg-gray-100 px-2 py-0.5">
+                        {l}
+                        <button type="button" onClick={() => toggleArrayItem("languages", l)}><X className="h-3 w-3" /></button>
+                      </span>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Pricing & Terms */}
+                <div>
+                  <label className="block font-semibold text-fg mb-1">Price ($) *</label>
+                  <input name="price" type="number" min="5" max="20000" required value={form.price} onChange={handleChange} className="w-full rounded-lg border border-border px-3 py-2" />
+                </div>
+                <div>
+                  <label className="block font-semibold text-fg mb-1">Content Writing Price ($)</label>
+                  <input name="contentWritingPrice" type="number" min="0" value={form.contentWritingPrice} onChange={handleChange} className="w-full rounded-lg border border-border px-3 py-2" />
+                </div>
+                <div>
+                  <label className="block font-semibold text-fg mb-1">Link Insertion Price ($)</label>
+                  <input name="linkInsertionPrice" type="number" min="0" value={form.linkInsertionPrice} onChange={handleChange} className="w-full rounded-lg border border-border px-3 py-2" />
+                </div>
+                <div>
+                  <label className="block font-semibold text-fg mb-1">Turnaround Days</label>
+                  <input name="turnaroundDays" type="number" min="1" max="30" value={form.turnaroundDays} onChange={handleChange} className="w-full rounded-lg border border-border px-3 py-2" />
+                </div>
+                <div>
+                  <label className="block font-semibold text-fg mb-1">Max Links Allowed</label>
+                  <input name="maxLinksAllowed" type="number" min="1" max="5" value={form.maxLinksAllowed} onChange={handleChange} className="w-full rounded-lg border border-border px-3 py-2" />
+                </div>
+                <div>
+                  <label className="block font-semibold text-fg mb-1">Link Type</label>
+                  <select name="linkType" value={form.linkType} onChange={handleChange} className="w-full rounded-lg border border-border px-3 py-2">
+                    <option value="DoFollow">DoFollow</option>
+                    <option value="NoFollow">NoFollow</option>
+                  </select>
+                </div>
+
+                {/* Metrics */}
+                <div>
+                  <label className="block font-semibold text-fg mb-1">Moz DA</label>
+                  <input name="mozDA" type="number" min="0" max="100" value={form.mozDA} onChange={handleChange} className="w-full rounded-lg border border-border px-3 py-2" />
+                </div>
+                <div>
+                  <label className="block font-semibold text-fg mb-1">Ahrefs DR</label>
+                  <input name="ahrefsDR" type="number" min="0" max="100" value={form.ahrefsDR} onChange={handleChange} className="w-full rounded-lg border border-border px-3 py-2" />
+                </div>
+                <div>
+                  <label className="block font-semibold text-fg mb-1">Semrush AS</label>
+                  <input name="semrushAS" type="number" min="0" max="100" value={form.semrushAS} onChange={handleChange} className="w-full rounded-lg border border-border px-3 py-2" />
+                </div>
+                <div>
+                  <label className="block font-semibold text-fg mb-1">Monthly Traffic</label>
+                  <input name="monthlyTraffic" value={form.monthlyTraffic} onChange={handleChange} className="w-full rounded-lg border border-border px-3 py-2" />
+                </div>
+                <div>
+                  <label className="block font-semibold text-fg mb-1">Semrush Traffic</label>
+                  <input name="semrushTraffic" value={form.semrushTraffic} onChange={handleChange} className="w-full rounded-lg border border-border px-3 py-2" />
+                </div>
+                <div>
+                  <label className="block font-semibold text-fg mb-1">Ahrefs Traffic</label>
+                  <input name="ahrefsTraffic" value={form.ahrefsTraffic} onChange={handleChange} className="w-full rounded-lg border border-border px-3 py-2" />
+                </div>
+                <div>
+                  <label className="block font-semibold text-fg mb-1">Followed Backlinks</label>
+                  <input name="followedBacklinks" value={form.followedBacklinks} onChange={handleChange} className="w-full rounded-lg border border-border px-3 py-2" />
+                </div>
+                <div>
+                  <label className="block font-semibold text-fg mb-1">NoFollow Backlinks</label>
+                  <input name="noFollowedBacklinks" value={form.noFollowedBacklinks} onChange={handleChange} className="w-full rounded-lg border border-border px-3 py-2" />
+                </div>
+                <div>
+                  <label className="block font-semibold text-fg mb-1">Domain Age</label>
+                  <input name="domainAge" value={form.domainAge} onChange={handleChange} className="w-full rounded-lg border border-border px-3 py-2" />
+                </div>
+                <div>
+                  <label className="block font-semibold text-fg mb-1">Total Deals</label>
+                  <input name="totalDeals" type="number" min="0" value={form.totalDeals} onChange={handleChange} className="w-full rounded-lg border border-border px-3 py-2" />
+                </div>
+
+                <div className="sm:col-span-2">
+                  <label className="block font-semibold text-fg mb-1">Sample Post URL</label>
+                  <input name="samplePostUrl" type="url" value={form.samplePostUrl} onChange={handleChange} className="w-full rounded-lg border border-border px-3 py-2" />
+                </div>
+                <div className="sm:col-span-2">
+                  <label className="block font-semibold text-fg mb-1">Description</label>
+                  <textarea name="description" rows={2} value={form.description} onChange={handleChange} className="w-full rounded-lg border border-border px-3 py-2" />
+                </div>
+
+                <div className="sm:col-span-2 flex flex-wrap gap-5 pt-1">
+                  <label className="inline-flex items-center gap-2 cursor-pointer">
+                    <input type="checkbox" name="showOnLandingPage" checked={form.showOnLandingPage} onChange={handleChange} />
+                    <span>Show on Landing Page</span>
+                  </label>
+                  <label className="inline-flex items-center gap-2 cursor-pointer">
+                    <input type="checkbox" name="allowAdult" checked={form.allowAdult} onChange={handleChange} />
+                    <span>Allow Adult</span>
+                  </label>
+                  <label className="inline-flex items-center gap-2 cursor-pointer">
+                    <input type="checkbox" name="allowGambling" checked={form.allowGambling} onChange={handleChange} />
+                    <span>Allow Gambling</span>
+                  </label>
+                  <label className="inline-flex items-center gap-2 cursor-pointer">
+                    <input type="checkbox" name="allowCasinoBetting" checked={form.allowCasinoBetting} onChange={handleChange} />
+                    <span>Allow Casino / Betting</span>
+                  </label>
                 </div>
               </div>
 
               <div className="flex justify-end gap-2 border-t border-border pt-4">
-                <button
-                  type="button"
-                  onClick={() => setIsModalOpen(false)}
-                  className="rounded-xl border border-border bg-white px-4 py-2 font-semibold text-fg hover:bg-cream"
-                >
+                <button type="button" onClick={() => setModalOpen(false)} className="rounded-lg border border-border px-4 py-2 font-semibold text-fg">
                   Cancel
                 </button>
-                <button
-                  type="submit"
-                  disabled={actionLoading}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-5 py-2 font-semibold text-white hover:bg-primary-light disabled:opacity-50"
-                >
-                  {actionLoading && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-                  <span>{editingIdentifier ? "Save Changes" : "Create Website"}</span>
+                <button type="submit" disabled={saving} className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-5 py-2 font-semibold text-white disabled:opacity-60 cursor-pointer">
+                  {saving && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                  {editingSlug ? "Update Website" : "Create Website"}
                 </button>
               </div>
             </form>

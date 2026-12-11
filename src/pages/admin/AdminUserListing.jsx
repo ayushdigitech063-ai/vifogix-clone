@@ -385,7 +385,6 @@ const AdminUserListing = () => {
                   <th className="px-5 py-3">User</th>
                   <th className="px-5 py-3">Role</th>
                   <th className="px-5 py-3">Status</th>
-                  <th className="px-5 py-3">Email Verified</th>
                   <th className="px-5 py-3">Joined Date</th>
                   <th className="px-5 py-3 text-right">Actions</th>
                 </tr>
@@ -433,22 +432,6 @@ const AdminUserListing = () => {
 
                       {/* Status */}
                       <td className="px-5 py-3.5">{getStatusBadge(u.status)}</td>
-
-                      {/* Email Verified */}
-                      <td className="px-5 py-3.5">
-                        {u.isEmailVerified ? (
-                          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-600">
-                            <CheckCircle2 className="h-3.5 w-3.5" />
-                            Verified
-                          </span>
-                        ) : (
-                          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-gray-400">
-                            <XCircle className="h-3.5 w-3.5" />
-                            Unverified
-                          </span>
-                        )}
-                      </td>
-
                       {/* Created At */}
                       <td className="px-5 py-3.5 text-gray-500">{joinedDate}</td>
 
