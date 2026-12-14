@@ -1,14 +1,17 @@
 import { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
+import { BadgeCheck, Star, CalendarDays, Heart, Share2, MapPin } from "lucide-react";
 import {
   toggleWishlist,
   removeFromWishlist,
   getMyWishlistedIds,
 } from "../../services/wishlistService";
 import { useToast } from "../../hooks/useToast";
-
+import { useAuth } from "../../hooks/useAuth";
+const SITE_META_FALLBACK = { rating: 4.9, reviewCount: 124 };
 const DetailHero = ({ site }) => {
   const toast = useToast();
+  const { isAuthenticated, user } = useAuth();
+  const isBuyer = isAuthenticated && user?.role?.toUpperCase() === "BUYER";
   const [saved, setSaved] = useState(false);
   const [saving, setSaving] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -17,7 +20,7 @@ const DetailHero = ({ site }) => {
   const websiteId = site._id || site.id;
 
   useEffect(() => {
-    if (!websiteId) return;
+    if (!websiteId || !isBuyer) return;
     let active = true;
     getMyWishlistedIds()
       .then((res) => {
@@ -74,7 +77,23 @@ const DetailHero = ({ site }) => {
     }
   };
 
-  const categories = site.categories || (site.category ? [site.category] : ["General"]);
+  const categoryGroups = Array.isArray(site.categories) && site.categories.length > 0
+    ? site.categories.map((item) =>
+        typeof item === "string"
+          ? { category: item, subCategories: [] }
+          : {
+              category: item?.category || "",
+              subCategories: Array.isArray(item?.subCategories) ? item.subCategories : [],
+            }
+      ).filter((g) => g.category)
+    : site.category
+    ? [
+        {
+          category: site.category,
+          subCategories: Array.isArray(site.subCategories) ? site.subCategories : [],
+        },
+      ]
+    : [{ category: "General", subCategories: [] }];
   const domain = site.domain || "";
   const firstLetter = domain.charAt(0).toUpperCase() || "W";
 
@@ -101,131 +120,132 @@ const DetailHero = ({ site }) => {
     }
   };
 
-  return (
-    <section className="border-b border-[#E2E8F0] bg-white py-6 text-[#172033] sm:py-8">
-      <div className="mx-auto max-w-7xl px-4">
-        {/* Breadcrumb */}
-        <nav
-          aria-label="Breadcrumb"
-          className="mb-4 flex items-center gap-1.5 text-xs text-[#64748B] md:text-sm"
-        >
-          <Link to="/" className="transition-colors hover:text-[#2056B5]">
-            Home
-          </Link>
-          <span>/</span>
-          <Link to="/marketplace" className="transition-colors hover:text-[#2056B5]">
-            Marketplace
-          </Link>
-          <span>/</span>
-          <span className="truncate font-medium text-[#172033]">{domain}</span>
-        </nav>
+  const description = site.description || "";
 
-        {/* Header main row */}
-        <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
-          {/* Left info */}
-          <div className="flex items-start gap-3.5 sm:gap-4 md:items-center md:gap-5">
-            {/* Favicon tile with first-letter fallback */}
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-[#E2E8F0] bg-[#F5F7FB] p-2 shadow-xs sm:h-14 sm:w-14 sm:rounded-2xl">
-              {!imgFailed ? (
-                <img
-                  src={`https://www.google.com/s2/favicons?domain=${domain}&sz=128`}
-                  alt={`${domain} icon`}
-                  className="h-8 w-8 object-contain sm:h-9 sm:w-9"
-                  onError={() => setImgFailed(true)}
-                />
-              ) : (
-                <span className="text-xl font-black text-[#2056B5] sm:text-2xl">{firstLetter}</span>
-              )}
-            </div>
 
-            <div className="min-w-0 flex-1">
-              <div className="flex flex-wrap items-center gap-2.5">
-                <h1 className="break-all text-xl font-bold tracking-tight text-[#111D38] sm:break-normal sm:text-2xl md:text-3xl">
-                  {domain}
-                </h1>
-                {site.country && (
-                  <span className="inline-flex items-center rounded-full border border-[#E2E8F0] bg-[#F5F7FB] px-2.5 py-0.5 text-xs font-medium text-[#64748B]">
-                    {site.country}
-                  </span>
-                )}
-              </div>
+   return (
+    <section className="relative overflow-hidden rounded-3xl border border-[#DCE7FB] bg-linear-to-br from-[#E6EFFF] via-white to-[#D9E7FF] p-5 shadow-[0_10px_40px_-15px_rgba(32,86,181,0.35)] sm:p-7">
+      {/* decorative blobs */}
+      <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-[#2056B5]/10 blur-3xl" />
+      <div className="pointer-events-none absolute -bottom-20 left-1/3 h-48 w-48 rounded-full bg-sky-300/20 blur-3xl" />
 
-              {/* Category chips */}
-              <div className="mt-2 flex flex-wrap items-center gap-2">
-                {categories.map((cat) => (
+      <div className="relative flex flex-col gap-5 sm:flex-row sm:items-start">
+        {/* Logo with verified badge */}
+        <div className="relative shrink-0">
+          <div className="flex h-20 w-20 items-center justify-center rounded-2xl border-4 border-white bg-white p-2 shadow-lg sm:h-24 sm:w-24">
+            {!imgFailed ? (
+              <img
+                src={`https://www.google.com/s2/favicons?domain=${domain}&sz=128`}
+                alt={`${domain} icon`}
+                className="h-full w-full object-contain"
+                onError={() => setImgFailed(true)}
+              />
+            ) : (
+              <span className="text-3xl font-black text-[#2056B5]">{firstLetter}</span>
+            )}
+          </div>
+          <span className="absolute -bottom-1.5 -right-1.5 flex h-7 w-7 items-center justify-center rounded-full border-2 border-white bg-[#2056B5] text-white shadow">
+            <BadgeCheck className="h-4 w-4" />
+          </span>
+        </div>
+
+        {/* Info */}
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="break-all text-2xl font-extrabold tracking-tight text-[#0F1B3D] sm:break-normal sm:text-3xl">
+              {domain}
+            </h1>
+            {site.country && (
+              <span className="inline-flex items-center gap-1 rounded-full border border-[#DCE7FB] bg-white/80 px-2.5 py-0.5 text-xs font-semibold text-[#1E293B]">
+                <MapPin className="h-3 w-3 text-[#2056B5]" />
+                {site.country}
+              </span>
+            )}
+            {site.seller && (
+              <span className="inline-flex items-center gap-1 rounded-full bg-[#2056B5]/10 px-2.5 py-0.5 text-xs font-semibold text-[#2056B5]">
+                <BadgeCheck className="h-3.5 w-3.5" />
+                Verified Seller
+              </span>
+            )}
+          </div>
+
+          {description && (
+            <p className="mt-2 line-clamp-2 max-w-2xl text-sm leading-relaxed text-[#1E293B]">
+              {description}
+            </p>
+          )}
+
+          {/* Category & Subcategory chips */}
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            {categoryGroups.map((group) => (
+              <div key={group.category} className="flex flex-wrap items-center gap-1.5">
+                <span className="rounded-full bg-white/80 px-3 py-0.5 text-xs font-semibold text-[#2056B5] ring-1 ring-[#DCE7FB]">
+                  {group.category}
+                </span>
+                {group.subCategories.map((sub) => (
                   <span
-                    key={cat}
-                    className="rounded-full bg-[#EAF1FF] px-3 py-0.5 text-xs font-semibold text-[#2056B5]"
+                    key={`${group.category}-${sub}`}
+                    className="rounded-full bg-[#2056B5]/10 px-2.5 py-0.5 text-[11px] font-medium text-[#334155] ring-1 ring-[#DCE7FB]"
                   >
-                    {cat}
+                    {sub}
                   </span>
                 ))}
               </div>
-            </div>
+            ))}
           </div>
 
-          {/* Right action buttons (Save & Share) */}
-          <div className="flex items-center gap-2.5 self-start md:self-center">
-            <button
-              type="button"
-              onClick={handleToggleWishlist}
-              disabled={saving}
-              aria-label={saved ? "Remove from saved" : "Save website"}
-              className={`inline-flex items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-semibold transition cursor-pointer disabled:opacity-60 ${
-                saved
-                  ? "border-rose-200 bg-rose-50 text-rose-600"
-                  : "border-[#E2E8F0] bg-white text-[#172033] hover:bg-[#F5F7FB]"
-              }`}
-            >
-              <svg
-                className="h-4 w-4"
-                viewBox="0 0 24 24"
-                fill={saved ? "currentColor" : "none"}
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z" />
-              </svg>
-              <span>{saved ? "Saved" : "Save"}</span>
-            </button>
+          {/* Meta chips + actions */}
+          <div className="mt-4 flex flex-wrap items-center gap-2.5">
+            {/* <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1.5 text-xs font-bold text-[#172033] ring-1 ring-amber-200">
+              <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
+              {rating}
+              <span className="font-medium text-[#334155]">({reviewCount} reviews)</span>
+            </span> */}
 
-            <div className="relative">
-              <button
-                type="button"
-                onClick={handleShare}
-                aria-label="Share website"
-                className="inline-flex items-center gap-2 rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-2 text-xs font-semibold text-[#172033] transition hover:bg-[#F5F7FB] cursor-pointer"
-              >
-                <svg
-                  className="h-4 w-4"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <circle cx="18" cy="5" r="3" />
-                  <circle cx="6" cy="12" r="3" />
-                  <circle cx="18" cy="19" r="3" />
-                  <line x1="8.59" y1="13.51" x2="15.42" y2="17.49" />
-                  <line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
-                </svg>
-                <span>Share</span>
-              </button>
+            {/* {site.domainAge && (
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/80 px-3 py-1.5 text-xs font-semibold text-[#1E293B] ring-1 ring-[#DCE7FB]">
+                <CalendarDays className="h-3.5 w-3.5 text-[#2056B5]" />
+                {site.domainAge}
+              </span>
+            )} */}
 
-              {copied && (
-                <div
-                  role="status"
-                  className="absolute right-0 top-full mt-2 rounded-lg border border-[#E2E8F0] bg-[#111D38] px-2.5 py-1 text-[11px] font-semibold text-white shadow-lg"
+            <div className="ml-auto flex items-center gap-2">
+              {isBuyer && (
+                <button
+                  type="button"
+                  onClick={handleToggleWishlist}
+                  disabled={saving}
+                  aria-label={saved ? "Remove from saved" : "Save website"}
+                  className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition disabled:opacity-60 ${
+                    saved
+                      ? "border-rose-200 bg-rose-50 text-rose-600"
+                      : "border-[#DCE7FB] bg-white text-[#172033] hover:bg-[#F5F8FF]"
+                  }`}
                 >
-                  Link copied!
-                </div>
+                  <Heart className="h-4 w-4" fill={saved ? "currentColor" : "none"} />
+                  <span>{saved ? "Saved" : "Save"}</span>
+                </button>
               )}
+
+              <div className="relative">
+                <button
+                  type="button"
+                  onClick={handleShare}
+                  aria-label="Share website"
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#DCE7FB] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#172033] transition hover:bg-[#F5F8FF]"
+                >
+                  <Share2 className="h-4 w-4" />
+                  <span>Share</span>
+                </button>
+                {copied && (
+                  <div
+                    role="status"
+                    className="absolute right-0 top-full z-10 mt-2 rounded-lg bg-[#111D38] px-2.5 py-1 text-[11px] font-semibold text-white shadow-lg"
+                  >
+                    Link copied!
+                  </div>
+                )}
+              </div>
             </div>
           </div>
         </div>

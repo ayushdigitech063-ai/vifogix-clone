@@ -72,7 +72,7 @@ const WebsiteListing = () => {
 
   // Local fallback filters hook for fallback/sorting
   const { filters, categories: hookCategories, results, activeCount, updateFilters, clearFilters } =
-    useWebsiteFilters(apiWebsites.length > 0 ? apiWebsites : mockWebsites);
+    useWebsiteFilters(apiWebsites);
 
   // Fetch Categories from Backend API
   useEffect(() => {
@@ -163,16 +163,10 @@ const WebsiteListing = () => {
       }
       const res = await getMarketplaceWebsites(params);
       const items = res?.data?.websites || res?.websites || [];
-      if (items.length > 0) {
-        setApiWebsites(items);
-      } else {
-        // If backend database has no active verified websites yet, fallback to mock data
-        setApiWebsites(mockWebsites);
-      }
+      setApiWebsites(Array.isArray(items) ? items : []);
     } catch (err) {
       console.error("Marketplace fetch error:", err);
-      // Seamlessly fallback to mock websites on error so UI never breaks
-      setApiWebsites(mockWebsites);
+      setApiWebsites([]);
       setError(null);
     } finally {
       setLoading(false);
@@ -200,12 +194,12 @@ const WebsiteListing = () => {
         if (items.length > 0) {
           setApiWebsites(items);
         } else {
-          setApiWebsites(mockWebsites);
+          setApiWebsites([]);
         }
       } catch (err) {
         if (!active) return;
         console.error("Marketplace fetch error:", err);
-        setApiWebsites(mockWebsites);
+        setApiWebsites([]);
         setError(null);
       } finally {
         if (active) setLoading(false);
@@ -338,10 +332,7 @@ const WebsiteListing = () => {
           </div>
         ) : (
           <div className="rounded-2xl border border-dashed border-border bg-surface py-16 text-center">
-            <p className="font-semibold text-fg">No websites match your filters</p>
-            <button onClick={handleClear} className="mt-3 text-sm font-semibold text-primary hover:underline">
-              Clear filters
-            </button>
+            <p className="font-semibold text-fg">No websites found</p>
           </div>
         )}
 
@@ -352,7 +343,7 @@ const WebsiteListing = () => {
 
       {filtersOpen && (
         <FilterModal
-          websites={apiWebsites.length > 0 ? apiWebsites : mockWebsites}
+          websites={apiWebsites}
           filters={filters}
           onApply={handleChange}
           onClose={() => setFiltersOpen(false)}

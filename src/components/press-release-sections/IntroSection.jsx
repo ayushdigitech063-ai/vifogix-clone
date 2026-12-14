@@ -23,12 +23,6 @@ const IntroSection = ({ data }) => (
         {data.paragraphs.map((p) => (
           <p key={p} className="mt-4 text-base leading-relaxed text-gray-500">{p}</p>
         ))}
-        <Link
-          to={data.button.href}
-          className="mt-6 inline-block rounded-lg bg-primary px-6 py-3 text-sm font-semibold text-white hover:opacity-90"
-        >
-          {data.button.label}
-        </Link>
       </div>
     </div>
   </section>

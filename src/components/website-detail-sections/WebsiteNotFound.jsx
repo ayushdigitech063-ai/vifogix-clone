@@ -24,7 +24,7 @@ const WebsiteNotFound = () => {
         <h1 className="mt-5 text-2xl font-bold tracking-tight text-fg">
           Website not found
         </h1>
-        <p className="mt-2 text-sm text-gray-500">
+        <p className="mt-2 text-sm text-gray-700">
           The publication details you are looking for may have been removed or the link is incorrect.
         </p>
 

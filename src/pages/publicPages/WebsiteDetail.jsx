@@ -21,11 +21,12 @@ import Guidelines from "../../components/website-detail-sections/Guidelines";
 import WebsiteFaq from "../../components/website-detail-sections/WebsiteFaq";
 import OrderCard from "../../components/website-detail-sections/OrderCard";
 import PrimarySellerCard from "../../components/website-detail-sections/PrimarySellerCard";
+import SponsoredSellersCard from "../../components/website-detail-sections/SponsoredSellersCard";
 import OtherSellersList from "../../components/website-detail-sections/OtherSellersList";
 import MobileOrderBar from "../../components/website-detail-sections/MobileOrderBar";
 import RelatedWebsites from "../../components/website-detail-sections/RelatedWebsites";
 import NotFound from "./NotFound";
-import { Loader2 } from "lucide-react";
+import { Loader2 , Link} from "lucide-react";
 
 const WebsiteDetail = () => {
   const { slug } = useParams();
@@ -75,13 +76,16 @@ const WebsiteDetail = () => {
               maxLinks: apiSite.maxLinksAllowed ?? 2,
               linkType: apiSite.linkType || "DoFollow",
               price: apiSite.price ?? 0,
-              categories: Array.isArray(apiSite.subCategories) && apiSite.subCategories.length > 0
-                ? [apiSite.category, ...apiSite.subCategories].filter(Boolean)
-                : apiSite.subCategory
-                ? [apiSite.category, apiSite.subCategory].filter(Boolean)
-                : apiSite.category
-                ? [apiSite.category]
-                : ["General"],
+              categories:
+                Array.isArray(apiSite.categories) && apiSite.categories.length > 0
+                  ? apiSite.categories
+                  : Array.isArray(apiSite.subCategories) && apiSite.subCategories.length > 0
+                  ? [apiSite.category, ...apiSite.subCategories].filter(Boolean)
+                  : apiSite.subCategory
+                  ? [apiSite.category, apiSite.subCategory].filter(Boolean)
+                  : apiSite.category
+                  ? [apiSite.category]
+                  : ["General"],
               backlinks: {
                 followed: apiSite.followedBacklinks || "0",
                 noFollowed: apiSite.noFollowedBacklinks || "0",
@@ -138,51 +142,67 @@ const WebsiteDetail = () => {
   const detail = getWebsiteDetail(site);
   const related = getRelatedWebsites(websites, site, 3);
 
-  return (
-    <main className="overflow-x-hidden bg-[#F5F7FB] pb-24 font-sans text-[#172033] lg:pb-0">
-      {/* Compact Website Header */}
-      <DetailHero site={site} />
+   return (
+    <main className="overflow-x-hidden bg-linear-to-b from-[#EAF1FF] via-[#F4F8FF] to-[#F8FAFC] pb-24 font-sans text-[#172033] lg:pb-0">
+      {/* Breadcrumb */}
+      {/* <div className="mx-auto max-w-7xl px-4 pt-5 sm:px-6">
+        <nav
+          aria-label="Breadcrumb"
+          className="flex items-center gap-1.5 text-xs text-[#64748B] md:text-sm"
+        >
+          <Link to="/" className="transition-colors hover:text-[#2056B5]">Home</Link>
+          <span>/</span>
+          <Link to="/marketplace" className="transition-colors hover:text-[#2056B5]">Marketplace</Link>
+          <span>/</span>
+          <span className="truncate font-semibold text-[#172033]">{site.domain}</span>
+        </nav>
+      </div> */}
 
-      {/* Two-column Split-Screen Layout */}
-      <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8">
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-8">
-          {/* Left content (~68%) */}
+      <div className="mx-auto max-w-7xl px-4 py-5 sm:px-6 sm:py-6">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-7">
+          {/* Left content */}
           <div className="min-w-0 space-y-5 lg:col-span-8">
-            {site.thumbnail && (
-              <div className="group overflow-hidden rounded-2xl border border-[#E2E8F0]/90 bg-white p-2.5 shadow-sm ring-1 ring-black/3 transition-shadow duration-300 hover:shadow-md">
-                <div className="overflow-hidden rounded-xl bg-slate-100">
-                  <img
-                    src={site.thumbnail}
-                    alt={site.title || site.domain || "Website preview"}
-                    className="h-56 w-full object-cover transition-transform duration-500 group-hover:scale-[1.02] sm:h-80"
-                  />
-                </div>
-              </div>
-            )}
-            <SectionTabs listingsCount={site.listings?.length || 0} />
+            <DetailHero site={site} detail={detail} />
+            <SectionTabs
+              listingsCount={
+                (site.topSellers?.items?.length ?? site.listings?.length) || 0
+              }
+            />
             <AboutSite site={site} detail={detail} />
-            {/* <MetricsStrip site={site} /> */}
             <MetricsBreakdown site={site} />
-            <OtherSellersList listings={site.listings} />
-            <PublishingDetails site={site} detail={detail} />
+            <OtherSellersList
+              listings={
+                Array.isArray(site.topSellers?.items)
+                  ? site.topSellers.items
+                  : site.listings
+              }
+            />
             <Guidelines site={site} detail={detail} />
             <WebsiteFaq detail={detail} />
           </div>
 
-          {/* Right sticky purchase card (~32%) */}
-          <div className="min-w-0 lg:col-span-4 lg:sticky lg:top-24 lg:self-start">
+          {/* Right sticky column */}
+          <div className="min-w-0 space-y-5 lg:col-span-4 lg:top-22 lg:self-start">
             <OrderCard site={site} />
-            <PrimarySellerCard seller={site.seller} />
+            <SponsoredSellersCard
+              sponsoredSellers={
+                site.sponsoredSellers ||
+                site.sponsoredListings ||
+                (site.listings || []).filter((l) => l.sponsoredOrder)
+              }
+              websiteId={site._id || site.id}
+              domain={site.domain}
+            />
+            <PrimarySellerCard seller={site.seller} /> 
           </div>
         </div>
       </div>
 
-      {/* Related websites section */}
-      <div className="border-t border-[#E2E8F0] bg-linear-to-b from-white to-[#F8FAFC]">
+      {/* Related websites */}
+      <div className="border-t border-[#E3EBFA] bg-linear-to-b from-white to-[#F8FAFC]">
         <RelatedWebsites websites={related} />
       </div>
 
-      {/* Fixed bottom order bar on mobile */}
       <MobileOrderBar site={site} />
     </main>
   );

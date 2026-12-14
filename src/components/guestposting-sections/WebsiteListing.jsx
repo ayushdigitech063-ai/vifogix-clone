@@ -195,11 +195,11 @@ import NotFound from "../../pages/publicPages/NotFound";
             });
             setApiWebsites(guestPostSites.length > 0 ? guestPostSites : items);
           } else {
-            setApiWebsites(defaultWebsites || []);
+            setApiWebsites([]);
           }
         } catch (err) {
           if (!mounted) return;
-          setApiWebsites(defaultWebsites || []);
+          setApiWebsites([]);
         } finally {
           if (mounted) setLoading(false);
         }
@@ -212,8 +212,8 @@ import NotFound from "../../pages/publicPages/NotFound";
     }, [activeCategory, activeSubCategory, defaultWebsites]);
 
     const sourceWebsites = useMemo(() => {
-      return apiWebsites.length > 0 ? apiWebsites : defaultWebsites || [];
-    }, [apiWebsites, defaultWebsites]);
+      return apiWebsites;
+    }, [apiWebsites]);
 
     // Handle category selection
     const handleCategorySelect = (cat) => {
