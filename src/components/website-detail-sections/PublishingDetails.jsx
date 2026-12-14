@@ -22,9 +22,6 @@ const PublishingDetails = ({ site, detail }) => {
     // ...(site.linkInsertionPrice != null
     //   ? [{ label: "Link insertion price", value: `₹${site.linkInsertionPrice}` }]
     //   : []),
-    { label: "Minimum word count", value: `${detail.minWords} words` },
-    { label: "Sponsored label", value: detail.sponsoredLabel },
-    { label: "Search indexing", value: detail.indexing },
   ];
 
   return (
@@ -42,7 +39,7 @@ const PublishingDetails = ({ site, detail }) => {
             key={item.label}
             className={`flex flex-col justify-between py-2.5 ${idx % 2 === 0 ? "md:border-b md:border-border/60" : "md:border-b md:border-border/60"}`}
           >
-            <dt className="text-xs font-medium text-gray-500">{item.label}</dt>
+            <dt className="text-xs font-medium text-gray-700">{item.label}</dt>
             <dd className="mt-1 text-sm font-bold text-fg">{item.value}</dd>
           </div>
         ))}

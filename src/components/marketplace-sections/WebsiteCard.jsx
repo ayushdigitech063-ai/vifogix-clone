@@ -26,6 +26,7 @@ const Stat = ({ icon: Icon, label, value }) => (
 
 const WebsiteCard = ({ site, isWishlisted = false, onWishlistToggle }) => {
   const { isAuthenticated, user } = useAuth();
+  const isBuyer = isAuthenticated && user?.role?.toUpperCase() === "BUYER";
   const toast = useToast();
   const { toggleItem } = useWishlist();
   const navigate = useNavigate();
@@ -81,7 +82,11 @@ const WebsiteCard = ({ site, isWishlisted = false, onWishlistToggle }) => {
   // Normalize API and mock fields safely
   const domain = site.domain || "";
   const price = site.price ?? 0;
-  const category = site.category || "General";
+  const firstCat = site.categories?.[0];
+  const category =
+    (typeof firstCat === "object" ? firstCat?.category : firstCat) ||
+    site.category ||
+    "General";
   
 
   // Country with "+X Others"
@@ -133,15 +138,17 @@ const WebsiteCard = ({ site, isWishlisted = false, onWishlistToggle }) => {
           </span>
         </div>
        
-           <button
-          onClick={handleToggleWishlist}
-          disabled={toggling}
-          aria-pressed={saved}
-          aria-label={saved ? "Remove from saved" : "Save website"}
-          className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-full bg-surface text-muted hover:text-accent-red transition-colors disabled:opacity-50"
-        >
-          <Heart className={`h-4 w-4 ${saved ? "fill-accent-red text-accent-red" : ""}`} />
-        </button>
+        {isBuyer && (
+          <button
+            onClick={handleToggleWishlist}
+            disabled={toggling}
+            aria-pressed={saved}
+            aria-label={saved ? "Remove from saved" : "Save website"}
+            className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-full bg-surface text-muted hover:text-accent-red transition-colors disabled:opacity-50"
+          >
+            <Heart className={`h-4 w-4 ${saved ? "fill-accent-red text-accent-red" : ""}`} />
+          </button>
+        )}
         
        
         <div className="flex items-center gap-3">

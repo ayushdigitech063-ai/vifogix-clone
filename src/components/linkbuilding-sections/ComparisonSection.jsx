@@ -7,7 +7,7 @@ const ComparisonSection = () => (
     <div className="mx-auto max-w-5xl px-4">
       <SectionHeading
         eyebrow="Comparison"
-        title="Vefogix vs Traditional Link Building Agencies"
+        title="Sumit DevTech vs Traditional Link Building Agencies"
         description="Choose a managed campaign, or use the marketplace when you want control over individual placements."
       />
       <div className="overflow-x-auto rounded-xl border border-border bg-white">
@@ -15,7 +15,7 @@ const ComparisonSection = () => (
           <thead>
             <tr className="bg-background">
               <th scope="col" className="px-5 py-4 font-semibold text-muted">Feature</th>
-              <th scope="col" className="bg-primary px-5 py-4 font-semibold text-white">Vefogix</th>
+              <th scope="col" className="bg-primary px-5 py-4 font-semibold text-white">Sumit DevTech</th>
               <th scope="col" className="px-5 py-4 font-semibold text-muted">Traditional Agency</th>
             </tr>
           </thead>

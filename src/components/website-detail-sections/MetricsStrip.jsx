@@ -29,7 +29,7 @@ const MetricsStrip = ({ site }) => {
             >
               <div>
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-gray-500">{m.label}</span>
+                  <span className="text-xs font-semibold text-gray-700">{m.label}</span>
                   <span className="rounded bg-cream px-1.5 py-0.5 text-[10px] font-bold text-primary">
                     {m.short}
                   </span>
@@ -56,7 +56,7 @@ const MetricsStrip = ({ site }) => {
                   </div>
                 </div>
               ) : (
-                <p className="mt-3 text-[11px] font-medium text-gray-400">
+                <p className="mt-3 text-[11px] font-medium text-gray-600">
                   Organic search estimates
                 </p>
               )}

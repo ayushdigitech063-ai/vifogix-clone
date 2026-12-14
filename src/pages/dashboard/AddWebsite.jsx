@@ -165,20 +165,24 @@ const AddWebsite = () => {
             domain: site.domain || "",
             category: site.category || "",
             subCategories: Array.isArray(site.subCategories) ? site.subCategories : [],
+            categories:
+              Array.isArray(site.categories) && site.categories.length > 0
+                ? site.categories
+                : site.category
+                ? [{ category: site.category, subCategories: Array.isArray(site.subCategories) ? site.subCategories : [] }]
+                : [],
             countries: Array.isArray(site.countries)
               ? site.countries
-              : site.country
-              ? [site.country]
-              : [],
+              : [site.country, ...(site.otherCountries || [])].filter(Boolean),
             languages: Array.isArray(site.languages)
               ? site.languages
               : site.language
               ? [site.language]
               : [],
             description: site.description || "",
-            adult: Boolean(site.adult),
-            gambling: Boolean(site.gambling),
-            casinoOrBetting: Boolean(site.casinoOrBetting),
+            adult: Boolean(site.allowAdult ?? site.adult),
+            gambling: Boolean(site.allowGambling ?? site.gambling),
+            casinoOrBetting: Boolean(site.allowCasinoBetting ?? site.casinoOrBetting),
             country: site.country || "",
             language: site.language || "English",
             mozDA: site.mozDA ?? "",
@@ -595,23 +599,15 @@ const AddWebsite = () => {
     if (!initialForm) return {};
 
     const updated = {};
-    const categoryChanged = form.category !== initialForm.category;
-    const prevSubs = [...(initialForm.subCategories || [])].sort();
-    const currSubs = [...(form.subCategories || [])].sort();
-    const subCategoriesChanged =
-      prevSubs.length !== currSubs.length ||
-      prevSubs.some((val, idx) => val !== currSubs[idx]);
 
-    if (categoryChanged || subCategoriesChanged) {
-      updated.category = form.category;
-      updated.subCategories = form.subCategories;
+    if (JSON.stringify(form.categories || []) !== JSON.stringify(initialForm.categories || [])) {
+      updated.categories = form.categories;
     }
-
-    if (form.country.trim() !== initialForm.country.trim()) {
-      updated.country = form.country.trim();
+    if (JSON.stringify(form.countries || []) !== JSON.stringify(initialForm.countries || [])) {
+      updated.countries = form.countries;
     }
-    if (form.language !== initialForm.language) {
-      updated.language = form.language;
+    if (JSON.stringify(form.languages || []) !== JSON.stringify(initialForm.languages || [])) {
+      updated.languages = form.languages;
     }
     if (String(form.price) !== String(initialForm.price)) {
       updated.price = form.price;
@@ -622,6 +618,13 @@ const AddWebsite = () => {
     ) {
       updated.contentWritingPrice =
         form.contentWritingPrice === "" ? 0 : form.contentWritingPrice;
+    }
+    if (
+      String(form.linkInsertionPrice ?? "") !==
+      String(initialForm.linkInsertionPrice ?? "")
+    ) {
+      updated.linkInsertionPrice =
+        form.linkInsertionPrice === "" ? null : form.linkInsertionPrice;
     }
     if (String(form.turnaroundDays) !== String(initialForm.turnaroundDays)) {
       updated.turnaroundDays = form.turnaroundDays;
@@ -634,6 +637,48 @@ const AddWebsite = () => {
     }
     if ((form.samplePostUrl?.trim() || "") !== (initialForm.samplePostUrl?.trim() || "")) {
       updated.samplePostUrl = form.samplePostUrl?.trim() || "";
+    }
+    if ((form.description?.trim() || "") !== (initialForm.description?.trim() || "")) {
+      updated.description = form.description?.trim() || "";
+    }
+    if (Boolean(form.adult) !== Boolean(initialForm.adult)) {
+      updated.allowAdult = Boolean(form.adult);
+    }
+    if (Boolean(form.gambling) !== Boolean(initialForm.gambling)) {
+      updated.allowGambling = Boolean(form.gambling);
+    }
+    if (Boolean(form.casinoOrBetting) !== Boolean(initialForm.casinoOrBetting)) {
+      updated.allowCasinoBetting = Boolean(form.casinoOrBetting);
+    }
+    if (String(form.mozDA ?? "") !== String(initialForm.mozDA ?? "")) {
+      updated.mozDA = form.mozDA === "" ? null : form.mozDA;
+    }
+    if (String(form.ahrefsDR ?? "") !== String(initialForm.ahrefsDR ?? "")) {
+      updated.ahrefsDR = form.ahrefsDR === "" ? null : form.ahrefsDR;
+    }
+    if (String(form.semrushAS ?? "") !== String(initialForm.semrushAS ?? "")) {
+      updated.semrushAS = form.semrushAS === "" ? null : form.semrushAS;
+    }
+    if ((form.monthlyTraffic?.trim() || "") !== (initialForm.monthlyTraffic?.trim() || "")) {
+      updated.monthlyTraffic = form.monthlyTraffic?.trim() || null;
+    }
+    if ((form.domainAge?.trim() || "") !== (initialForm.domainAge?.trim() || "")) {
+      updated.domainAge = form.domainAge?.trim() || null;
+    }
+    if (String(form.noOfDeals ?? "") !== String(initialForm.noOfDeals ?? "")) {
+      updated.totalDeals = form.noOfDeals === "" ? 0 : form.noOfDeals;
+    }
+    if ((form.semrushTraffic?.trim() || "") !== (initialForm.semrushTraffic?.trim() || "")) {
+      updated.semrushTraffic = form.semrushTraffic?.trim() || null;
+    }
+    if ((form.ahrefsTraffic?.trim() || "") !== (initialForm.ahrefsTraffic?.trim() || "")) {
+      updated.ahrefsTraffic = form.ahrefsTraffic?.trim() || null;
+    }
+    if ((form.followedBacklinks?.trim() || "") !== (initialForm.followedBacklinks?.trim() || "")) {
+      updated.followedBacklinks = form.followedBacklinks?.trim() || null;
+    }
+    if ((form.noFollowedBacklinks?.trim() || "") !== (initialForm.noFollowedBacklinks?.trim() || "")) {
+      updated.noFollowedBacklinks = form.noFollowedBacklinks?.trim() || null;
     }
 
     return updated;
@@ -662,8 +707,44 @@ const AddWebsite = () => {
       setErrors({});
       setLoading(true);
       try {
+        const allowedUpdateKeys = [
+          "isCustomCategory",
+          "categories",
+          "countries",
+          "languages",
+          "price",
+          "contentWritingPrice",
+          "linkInsertionPrice",
+          "turnaroundDays",
+          "maxLinksAllowed",
+          "linkType",
+          "samplePostUrl",
+          "description",
+          "allowAdult",
+          "allowGambling",
+          "allowCasinoBetting",
+          "mozDA",
+          "ahrefsDR",
+          "semrushAS",
+          "monthlyTraffic",
+          "domainAge",
+          "totalDeals",
+          "semrushTraffic",
+          "ahrefsTraffic",
+          "followedBacklinks",
+          "noFollowedBacklinks",
+        ];
+        const cleanUpdatePayload = {};
+        for (const key of allowedUpdateKeys) {
+          if (
+            Object.prototype.hasOwnProperty.call(updatePayload, key) &&
+            result.data[key] !== undefined
+          ) {
+            cleanUpdatePayload[key] = result.data[key];
+          }
+        }
         // Call backend API: router.patch('/websites/:slug', validate(updateWebsiteSchema), updateMyListing)
-        await updateMyListing(slug, result.data);
+        await updateMyListing(slug, cleanUpdatePayload);
         console.log("result", result.data)
         toast.success("Website listing updated successfully!");
         navigate("/publisher-dashboard/websites");

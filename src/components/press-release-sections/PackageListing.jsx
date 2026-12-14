@@ -10,8 +10,11 @@ const SORTS = {
 };
 const PER_PAGE = [6, 12, 24, 48];
 
-const PackageListing = ({ packages }) => {
-  const maxPrice = useMemo(() => Math.max(...packages.map((p) => p.price)), [packages]);
+const PackageListing = ({ packages = [] }) => {
+  const maxPrice = useMemo(
+    () => (packages.length > 0 ? Math.max(...packages.map((p) => p.price || 0)) : 0),
+    [packages]
+  );
   const [price, setPrice] = useState(maxPrice);
   const [selected, setSelected] = useState([]);
   const [sort, setSort] = useState("recommended");
@@ -46,6 +49,8 @@ const PackageListing = ({ packages }) => {
     setSelected([]);
     setPage(1);
   };
+
+  if (packages.length === 0) return null;
 
   return (
     <section id="packages" className="bg-white py-12 md:py-16">

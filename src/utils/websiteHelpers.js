@@ -8,6 +8,7 @@ export const getWebsiteSlug = (site) => {
   if (!site) return "";
   if (site._id || site.id) return site._id || site.id;
   if (site.slug) return site.slug;
+  console.log("slug in wishlist", site.slug)
   return String(site.domain || "")
     .toLowerCase()
     .trim()
@@ -59,9 +60,9 @@ export const getRelatedWebsites = (websitesList = defaultWebsites, currentSite, 
   );
 
   const currentCategories = new Set(
-    (currentSite.categories || (currentSite.category ? [currentSite.category] : [])).map((c) =>
-      c.toLowerCase()
-    )
+    (currentSite.categories || (currentSite.category ? [currentSite.category] : []))
+      .map((c) => (typeof c === "string" ? c : c?.category || "").toLowerCase())
+      .filter(Boolean)
   );
 
   // Partition into shared category vs others

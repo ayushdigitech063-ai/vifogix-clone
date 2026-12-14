@@ -3,11 +3,12 @@ import { useState, useEffect } from "react";
 import { Check } from "lucide-react";
 import { Link } from "react-router-dom";
 import SectionHeading from "../sheared/SectionHeading";
-import { plans, singleLink } from "../../data/linkbuilding";
+import { singleLink } from "../../data/linkbuilding";
 import { listPublicPackages } from "../../services/packageService";
 
 const PricingSection = () => {
-  const [packagePlans, setPackagePlans] = useState(plans);
+  const [packagePlans, setPackagePlans] = useState([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     let active = true;
@@ -44,12 +45,14 @@ const PricingSection = () => {
                 : [],
             }));
 
-          if (mapped.length > 0) {
-            setPackagePlans(mapped);
-          }
+          setPackagePlans(mapped);
+        } else {
+          setPackagePlans([]);
         }
       } catch {
-        // Keep default plans on error
+        if (active) setPackagePlans([]);
+      } finally {
+        if (active) setLoading(false);
       }
     };
 
@@ -69,6 +72,15 @@ const PricingSection = () => {
           description="Every plan includes a free SEO audit and 24/7 support. No setup fee. No contract."
         />
 
+        {loading ? (
+          <div className="py-12 text-center text-sm text-muted">
+            Loading packages...
+          </div>
+        ) : packagePlans.length === 0 ? (
+          <div className="rounded-xl border border-dashed border-border bg-white py-12 text-center text-sm font-medium text-muted">
+            No packages found
+          </div>
+        ) : (
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {packagePlans.map((plan) => (
             <article
@@ -114,6 +126,7 @@ const PricingSection = () => {
             </article>
           ))}
         </div>
+        )}
 
         {/* Single link */}
         <div className="mt-10 flex flex-col items-start gap-6 rounded-xl border border-border bg-surface p-6 md:flex-row md:items-center md:p-8">
