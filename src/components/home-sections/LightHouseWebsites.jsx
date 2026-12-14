@@ -48,9 +48,9 @@ const  LightHouseWebsites = () => {
               subCategory: item.subCategory || null,
               image: item.thumbnail || "",
               inhouse: {
-                DA: item.inhouse?.DA ?? "—",
-                PA: item.inhouse?.PA ?? "—",
-                SS: item.inhouse?.SS ?? "—",
+                DA: item.mozDA ?? item.inhouse?.DA ?? "—",
+                PA: item.ahrefsDR ?? item.inhouse?.PA ?? "—",
+                SS: item.semrushAS ?? item.inhouse?.SS ?? "—",
               },
             }));
           setPortfolioSites(mapped);
@@ -131,13 +131,13 @@ const  LightHouseWebsites = () => {
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-6">
-          <div className="max-w-2xl">
+        <div className="mb-10 flex flex-col items-center gap-6">
+          <div className="mx-auto max-w-2xl text-center">
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-semibold tracking-wide uppercase mb-3">
               <Sparkles className="w-3.5 h-3.5" />
               Verified Portfolio Performance
             </div>
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-fg tracking-tight mb-3">
+            <h2 className="mb-3">
               High-Performance Websites Engineered by Us
             </h2>
             <p className="text-muted text-base">
@@ -146,7 +146,7 @@ const  LightHouseWebsites = () => {
           </div>
 
           {/* Slider Controls */}
-          <div className="flex items-center gap-3 self-start md:self-auto">
+          <div className="flex items-center gap-3 self-end">
             <div className="flex items-center gap-1.5">
               <button
                 onClick={handlePrev}

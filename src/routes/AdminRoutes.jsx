@@ -1,4 +1,4 @@
-﻿import { lazy, Suspense } from "react";
+import { lazy, Suspense } from "react";
 import { Loader2, Clock } from "lucide-react";
 import ProtectedRoute from "./ProtectedRoute";
 import PageHeader from "../components/admin/layout/PageHeader";
@@ -19,6 +19,7 @@ const AdminPackages = lazy(() => import("../pages/admin/AdminPackages"));
 const AdminUserListing = lazy(() => import("../pages/admin/AdminUserListing"));
 const AdminPressReleaseListing = lazy(() => import("../pages/admin/AdminPressReleaseListing"));
 const AdminInHouseWebsites = lazy(() => import("../pages/admin/AdminInHouseWebsites"));
+const AdminPlacementRequests = lazy(() => import("../pages/admin/AdminPlacementRequests"));
 const AdminSettings = lazy(() => import("../pages/admin/AdminSettings"));
 
 const AdminLoadingFallback = () => (
@@ -127,6 +128,14 @@ export const adminRoutes = [
             element: (
               <Suspense fallback={<AdminLoadingFallback />}>
                 <AdminInHouseWebsites />
+              </Suspense>
+            ),
+          },
+          {
+            path: "sponsored-placements",
+            element: (
+              <Suspense fallback={<AdminLoadingFallback />}>
+                <AdminPlacementRequests />
               </Suspense>
             ),
           },

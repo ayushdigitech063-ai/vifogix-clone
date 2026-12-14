@@ -1,6 +1,3 @@
-import { useEffect, useState } from "react";
-
-// "Publishing" tab hata diya, kyunki uska section commented hai (scroll karne ko kuch nahi tha)
 const BASE_TABS = [
   { id: "overview", label: "Overview" },
   { id: "metrics", label: "Metrics" },
@@ -8,31 +5,14 @@ const BASE_TABS = [
   { id: "faq", label: "FAQ" },
 ];
 
-const SectionTabs = ({ listingsCount = 0 }) => {
+const SectionTabs = ({ listingsCount = 0, activeTab = "overview", onTabChange }) => {
   const tabs = listingsCount > 0
     ? [...BASE_TABS, { id: "other-sellers", label: `Other Sellers (${listingsCount})` }]
     : BASE_TABS;
-  const [activeTab, setActiveTab] = useState("overview");
 
-  useEffect(() => {
-    const handleScroll = () => {
-      const scrollPos = window.scrollY + 160;
-      for (let i = tabs.length - 1; i >= 0; i--) {
-        const section = document.getElementById(tabs[i].id);
-        if (section && section.offsetTop <= scrollPos) {
-          setActiveTab(tabs[i].id);
-          break;
-        }
-      }
-    };
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, [tabs]);
-
-  const scrollTo = (id) => (e) => {
+  const handleSelect = (id) => (e) => {
     e.preventDefault();
-    const el = document.getElementById(id);
-    if (el) el.scrollIntoView({ behavior: "smooth" });
+    if (onTabChange) onTabChange(id);
   };
 
   return (
@@ -47,7 +27,7 @@ const SectionTabs = ({ listingsCount = 0 }) => {
             <a
               key={tab.id}
               href={`#${tab.id}`}
-              onClick={scrollTo(tab.id)}
+              onClick={handleSelect(tab.id)}
               aria-current={isActive ? "page" : undefined}
               className={`shrink-0 rounded-xl px-4 py-2 text-xs font-semibold transition-all sm:text-sm ${
                 isActive

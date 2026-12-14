@@ -13,6 +13,8 @@ import {
   Building2,
   X,
   LogOut,
+  GitPullRequest,
+  Crown,
 } from "lucide-react";
 import { adminNav } from "../../../data/admin/adminNav";
 import { useAuth } from "../../../hooks/useAuth";
@@ -36,6 +38,8 @@ const renderNavIcon = (name) => {
       return <Package {...common} />;
     case "building":
       return <Building2 {...common} />;
+      case "placement":
+      return <Crown {...common} />;
     case "orders":
       return <ShoppingCart {...common} />;
     case "users":

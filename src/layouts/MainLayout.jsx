@@ -1,13 +1,25 @@
-import { Suspense, useLayoutEffect } from "react";
+import { Suspense, useLayoutEffect, useRef } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import Navbar from "./Navbar";
 import Footer from "./Footer";
 
 const MainLayout = () => {
   const { pathname } = useLocation();
+  const prevPathnameRef = useRef(pathname);
 
   useLayoutEffect(() => {
-    window.scrollTo(0, 0);
+    const prev = prevPathnameRef.current;
+    prevPathnameRef.current = pathname;
+
+    const isMarketplaceTransition =
+      prev.startsWith("/marketplace") && pathname.startsWith("/marketplace");
+    const isGuestPostTransition =
+      prev.startsWith("/guest-post-services") &&
+      pathname.startsWith("/guest-post-services");
+
+    if (!isMarketplaceTransition && !isGuestPostTransition) {
+      window.scrollTo(0, 0);
+    }
   }, [pathname]);
 
   return (
