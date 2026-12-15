@@ -28,7 +28,7 @@ const sections = [
         </p>
         <p className="mt-3 leading-relaxed text-muted">
           These terms govern all transactions, account registrations, content publications, and
-          communications between buyers, publishers (sellers), and Vefogix. If you do not agree
+          communications between buyers, publishers (sellers), and Sumit DigiTech. If you do not agree
           with any part of these terms, you must discontinue using our services immediately.
         </p>
       </>
@@ -150,7 +150,7 @@ const sections = [
     content: (
       <>
         <p className="leading-relaxed text-muted">
-          Vefogix maintains high search authority standards. All submitted articles and backlinks
+          Sumit DigiTech maintains high search authority standards. All submitted articles and backlinks
           must comply with Google Webmaster Guidelines.
         </p>
         <div className="mt-3 rounded-lg border border-accent-red/20 bg-accent-red/5 p-4 text-sm text-fg">
@@ -172,7 +172,7 @@ const sections = [
       <>
         <p className="leading-relaxed text-muted">
           All platform interfaces, proprietary algorithms, trademarks, visual styling, and brand
-          assets are the intellectual property of Vefogix. Users may not copy, reverse engineer, or
+          assets are the intellectual property of Sumit DigiTech. Users may not copy, reverse engineer, or
           scrape content from our marketplace without explicit written authorization.
         </p>
       </>
@@ -185,7 +185,7 @@ const sections = [
     content: (
       <>
         <p className="leading-relaxed text-muted">
-          Vefogix provides link facilitation and outreach services. While we enforce domain quality
+          Sumit DigiTech provides link facilitation and outreach services. While we enforce domain quality
           checks, we do not guarantee specific third-party search engine rankings, algorithm shifts,
           or organic traffic influx.
         </p>
@@ -243,7 +243,7 @@ const TermsAndConditions = () => {
           </h1>
           <p className="mt-4 max-w-2xl text-sm leading-relaxed text-white/70 md:text-base">
             Please review our service agreement, publisher obligations, and buyer terms governing
-            the Vefogix guest posting platform.
+            the Sumit DigiTech guest posting platform.
           </p>
 
           <div className="mt-5 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-1 text-xs text-white/80">

@@ -294,7 +294,7 @@ const PublicSellerProfile = () => {
                       <p className="text-lg font-extrabold text-fg">
                         {stats.totalDeals ?? 0}
                       </p>
-                      <p className="text-[11px] text-gray-700">Deals Completed</p>
+                      <p className="text-[11px] text-gray-700">Order Delivered</p>
                     </div>
                     <div className="pt-2 sm:pt-0 sm:pl-3">
                       <Calendar className="mb-1.5 h-4 w-4 text-violet-600" />

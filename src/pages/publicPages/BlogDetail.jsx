@@ -34,7 +34,7 @@ const BlogDetail = () => {
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "smooth" });
     if (post) {
-      document.title = `${post.title} | Vefogix Blog`;
+      document.title = `${post.title} |  Sumit DigiTech`;
     }
   }, [post]);
 
@@ -161,7 +161,7 @@ const BlogDetail = () => {
                   equity than dozens of low-tier directory submissions.&rdquo;
                 </p>
                 <div className="mt-3 text-xs font-semibold text-primary">
-                  — Vefogix Search &amp; Outreach Strategy Group
+                  — Sumit DigiTech Search &amp; Outreach Strategy Group
                 </div>
               </div>
 

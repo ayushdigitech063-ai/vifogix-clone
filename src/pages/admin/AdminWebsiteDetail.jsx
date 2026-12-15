@@ -337,9 +337,9 @@ const AdminWebsiteDetail = () => {
               </div>
 
               <div className="rounded-xl border border-border bg-cream/30 p-3.5">
-                <p className="text-[11px] font-semibold text-gray-500">Semrush AS</p>
+                <p className="text-[11px] font-semibold text-gray-500">SS</p>
                 <p className="text-xl font-bold text-fg mt-1">{website.semrushAS ?? "—"}</p>
-                <p className="text-[10px] text-gray-400 mt-0.5">Authority Score</p>
+                <p className="text-[10px] text-gray-400 mt-0.5">Spam Score</p>
               </div>
 
               <div className="rounded-xl border border-border bg-cream/30 p-3.5">
@@ -638,7 +638,7 @@ const AdminWebsiteDetail = () => {
                       />
                     </div>
                     <div>
-                      <label className="block text-[10px] font-semibold text-gray-500 mb-1">Semrush AS</label>
+                      <label className="block text-[10px] font-semibold text-gray-500 mb-1">Spam Score</label>
                       <input
                         type="number"
                         min="0"

@@ -435,7 +435,7 @@ const AdminWebsiteListing = () => {
                   <th className="px-5 py-3.5">Website Domain</th>
                   <th className="px-4 py-3.5">Seller (Publisher)</th>
                   <th className="px-4 py-3.5">Category & Country</th>
-                  <th className="px-4 py-3.5">Metrics (DA/DR/AS)</th>
+                  <th className="px-4 py-3.5">Metrics (DA/DR/SS)</th>
                   <th className="px-4 py-3.5">Price</th>
                   <th className="px-4 py-3.5">Status</th>
                   <th className="px-5 py-3.5 text-right">Actions</th>
@@ -516,7 +516,7 @@ const AdminWebsiteListing = () => {
                             DR: {w.ahrefsDR ?? "—"}
                           </span>
                           <span className="rounded bg-cream px-1.5 py-0.5 font-mono text-[11px] text-gray-700" title="Semrush AS">
-                            AS: {w.semrushAS ?? "—"}
+                            SS: {w.semrushAS ?? "—"}
                           </span>
                         </div>
                         {w.monthlyTraffic && (

@@ -46,7 +46,7 @@ export const posts = [
     },
     date: "2026-03-15T09:00:00Z",
     readTime: "7 min read",
-    image: "https://www.vefogix.com/_next/image/?url=https%3A%2F%2Fvefogix.com%2Fmedia%2Fblogs%2Fimages%2FCore_Web_Vitals_Optimization_What_Actually_Matters_for_SEO.png&w=1920&q=75",
+    image: "https://images.pexels.com/photos/261662/pexels-photo-261662.jpeg",
     featured: true,
   },
   {
@@ -61,7 +61,7 @@ export const posts = [
     },
     date: "2026-03-10T11:30:00Z",
     readTime: "5 min read",
-    image: "https://www.vefogix.com/_next/image/?url=https%3A%2F%2Fvefogix.com%2Fmedia%2Fblogs%2Fimages%2FHow_AI_Search_Is_Changing_Link_Building_Strategies.png&w=1920&q=75",
+    image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQW_jlm6MjFxdhmEjFptR1su4CHVC2O1uespCNArmd6kxHAaU_uzbBuwRk&s=10",
     featured: false,
   },
   {
@@ -76,7 +76,7 @@ export const posts = [
     },
     date: "2026-03-02T14:15:00Z",
     readTime: "6 min read",
-    image: "https://www.vefogix.com/_next/image/?url=https%3A%2F%2Fvefogix.com%2Fmedia%2Fblogs%2Fimages%2FShould_You_Link_to_Competitors_An_SEO_Guide_to_External_Links.png&w=1920&q=75",
+    image: "https://img.magnific.com/premium-photo/blogging-concept-web-blog-social-media-information-network-snugly_31965-595886.jpg?semt=ais_hybrid&w=740&q=80",
     featured: false,
   },
   {
@@ -91,7 +91,7 @@ export const posts = [
     },
     date: "2026-02-24T08:45:00Z",
     readTime: "8 min read",
-    image: "https://www.vefogix.com/_next/image/?url=https%3A%2F%2Fvefogix.com%2Fmedia%2Fblogs%2Fimages%2FGuest_Posting_vs._Link_Insertion_Which_is_Better_for_SEO.png&w=1920&q=75",
+    image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT7op9gSEmSjh-iN246lSj4C0t1cBVcUKHIeEtBo35yJNkOKpiIAEDmopg&s=10",
     featured: false,
   },
   {
@@ -106,7 +106,7 @@ export const posts = [
     },
     date: "2026-02-18T10:20:00Z",
     readTime: "10 min read",
-    image: "https://www.vefogix.com/_next/image/?url=https%3A%2F%2Fvefogix.com%2Fmedia%2Fblogs%2Fimages%2FIndexed_but_Not_Getting_Traffic_How_to_Fix_It.png&w=1920&q=75",
+    image: "https://www.shutterstock.com/image-photo/woman-ues-laptop-computer-social-260nw-2372562547.jpg",
     featured: false,
   },
   {
@@ -121,7 +121,7 @@ export const posts = [
     },
     date: "2026-02-12T16:00:00Z",
     readTime: "6 min read",
-    image: "https://www.vefogix.com/_next/image/?url=https%3A%2F%2Fvefogix.com%2Fmedia%2Fblogs%2Fimages%2FAI_Visibility_Checker_How_to_Track_Your_Brand_in_AI_Search_blog_image_vefogix.png&w=1920&q=75",
+    image: "https://t4.ftcdn.net/jpg/08/62/93/93/360_F_862939397_RnCnhojAlLMiqN3XrPsinygd3KgJH7mf.jpg",
     featured: false,
   },
   {
@@ -136,7 +136,7 @@ export const posts = [
     },
     date: "2026-02-04T13:10:00Z",
     readTime: "5 min read",
-    image: "https://www.vefogix.com/_next/image/?url=https%3A%2F%2Fvefogix.com%2Fmedia%2Fblogs%2Fimages%2FLost_Backlinks_How_to_Find_Recover_and_Replace_Them.png&w=1920&q=75",
+    image: "https://img.magnific.com/free-photo/teamwork-making-online-blog_53876-94868.jpg?w=360",
     featured: false,
   },
   {
@@ -151,7 +151,7 @@ export const posts = [
     },
     date: "2026-01-28T09:30:00Z",
     readTime: "7 min read",
-    image: "https://www.vefogix.com/_next/image/?url=https%3A%2F%2Fvefogix.com%2Fmedia%2Fblogs%2Fimages%2FCanonical_URLs_in_SEO_Best_Practices_Common_Mistakes_and_How_to_Fix_Them.png&w=1920&q=75",
+    image: "https://res.cloudinary.com/jerrick/image/upload/v1735492268/677182acefc02d001d09dd83.jpg",
     featured: false,
   },
   {
@@ -166,7 +166,7 @@ export const posts = [
     },
     date: "2026-01-19T15:40:00Z",
     readTime: "6 min read",
-    image: "https://www.vefogix.com/_next/image/?url=https%3A%2F%2Fvefogix.com%2Fmedia%2Fblogs%2Fimages%2FWhen_Should_You_Start_Building_Backlinks_to_a_New_Website.png&w=1920&q=75",
+    image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTzxBNCZ0KtG0V6_qN9ARoH89zukiK7Ru2pxzKWDNmF4A&s=10",
     featured: false,
   },
   {
@@ -181,7 +181,7 @@ export const posts = [
     },
     date: "2026-01-11T12:00:00Z",
     readTime: "8 min read",
-    image: "https://www.vefogix.com/_next/image/?url=https%3A%2F%2Fvefogix.com%2Fmedia%2Fblogs%2Fimages%2FWhat_Are_SEO_Principles_15_Best_Practices_for_Better_Rankings.png&w=1920&q=75",
+    image: "https://static.vecteezy.com/system/resources/thumbnails/067/011/579/small/a-woman-enthusiastically-gestures-while-speaking-to-the-camera-recording-a-blog-at-home-photo.jpg",
     featured: false,
   },
 ];

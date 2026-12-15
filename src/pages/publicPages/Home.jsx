@@ -36,7 +36,7 @@ const Home = () => (
     <CtaBanner
       tone="navy"
       title="Link Building Services at Your Fingertips!"
-      description="Join thousands of businesses growing their authority with Vefogix."
+      description="Join thousands of businesses growing their authority with Sumit DigiTech."
       primary={{ label: "Join Sumitdevtech", to: "/signin" }}
     />
     <ContactForm tone="navy-950" />

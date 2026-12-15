@@ -72,7 +72,7 @@ const PackageManagerLayout = () => {
             <span className="text-xs font-semibold text-gray-200">Package Admin Portal</span>
           </div>
           <p className="mt-1 text-[11px] text-gray-400 truncate">
-            {user?.email || "package.manager@vefogix.com"}
+            {user?.email || ""}
           </p>
         </div>
 
