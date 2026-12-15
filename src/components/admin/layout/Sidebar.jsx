@@ -104,12 +104,12 @@ const Sidebar = ({ isOpen, onClose }) => {
       {/* Brand */}
       <div className="flex h-16 shrink-0 items-center justify-between border-b border-white/10 px-6">
         <div className="flex items-center gap-2.5">
-          <div className="flex items-center rounded-lg bg-white p-1.5 shadow-xs">
+          <div className="flex h-10 w-36 items-center overflow-hidden rounded-lg bg-white px-2 shadow-xs">
             <img
-              src="/images/logo.png"
+              src="/images/logo.jpg"
               alt="Sumit DevTech"
               title="Sumit DevTech"
-              className="h-6 w-auto object-contain"
+              className="h-28 w-auto max-w-none object-contain"
             />
           </div>
         </div>

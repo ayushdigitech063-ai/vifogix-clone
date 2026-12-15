@@ -5,8 +5,8 @@ import {
 } from "lucide-react";
 
 export const heroHighlights = [
-  { icon: Tag, text: "Single links from $2" },
-  { icon: Calendar, text: "Monthly plans from $30" },
+  { icon: Tag, text: "Single links from ₹500" },
+  { icon: Calendar, text: "Monthly plans from ₹1000" },
   { icon: Zap, text: "Live placements in 24 hours" },
   { icon: Search, text: "Free SEO audit with every plan" },
 ];
@@ -61,14 +61,14 @@ export const services = [
 export const plans = [
   {
     name: "Starter",
-    price: "$30",
+    price: "₹1000",
     period: "/mo",
     audience: "New websites, bloggers",
     features: ["Free SEO audit", "24/7 support", "24 hour delivery", "White hat links only", "90 day guarantee"],
   },
   {
     name: "Growth",
-    price: "$80",
+    price: "₹800",
     period: "/mo",
     audience: "Growing brands, startups",
     featured: true,
@@ -76,7 +76,7 @@ export const plans = [
   },
   {
     name: "Authority",
-    price: "$200",
+    price: "₹200",
     period: "/mo",
     audience: "Established businesses",
     features: ["Priority support", "Free SEO audit", "24 hour delivery", "Premium publisher access", "90 day guarantee"],
@@ -91,7 +91,7 @@ export const plans = [
 ];
 
 export const singleLink = {
-  price: "₹2",
+  price: "₹500",
   title: "Need an Individual Backlink?",
   description:
     "Choose a publisher from the marketplace and purchase a single placement with no monthly commitment. Pay only for that placement.",
@@ -110,7 +110,7 @@ export const whyChoose = [
 export const comparisonRows = [
   { feature: "Total sites available", us: "128,108+", them: "Limited inventory" },
   { feature: "Pricing transparency", us: "See exact cost per site", them: "Quote based" },
-  { feature: "Single link option", us: "Yes, from $2", them: "Usually package based" },
+  { feature: "Single link option", us: "Yes, from ₹500", them: "Usually package based" },
   { feature: "You pick the publishers", us: "Yes, full control", them: "Agency decides" },
   { feature: "Free SEO audit", us: "Yes, included", them: "May be charged separately" },
   { feature: "Support availability", us: "24/7 all time zones", them: "Business hours" },
@@ -146,7 +146,7 @@ export const buildOptions = [
 ];
 
 export const benefits = [
-  { title: "Buy Link Building Services That Match Your Budget", description: "Start at $2 per link or step up to full packages. No contract locks you in." },
+  { title: "Buy Link Building Services That Match Your Budget", description: "Start at ₹500 per link or step up to full packages. No contract locks you in." },
   { title: "Buy Authority Backlinks From Vetted Publishers", description: "Placements on sites vetted for real traffic and editorial standards." },
   { title: "High DR Link Building for Competitive Niches", description: "Filter the marketplace by Domain Rating, niche and country." },
   { title: "Manual Outreach, Not Automation", description: "A real person vets the publisher, negotiates the placement and confirms it is live." },

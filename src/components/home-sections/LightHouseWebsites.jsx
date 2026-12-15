@@ -344,7 +344,7 @@ const  LightHouseWebsites = () => {
                         <span className="text-xs font-bold text-emerald-700">{site.inhouse.DR}</span>
                       </div>
                       <div className="flex flex-col items-center p-1.5 rounded-lg bg-emerald-50/70 border border-emerald-100">
-                        <span className="text-[10px] text-emerald-800 font-medium">AS</span>
+                        <span className="text-[10px] text-emerald-800 font-medium">SS</span>
                         <span className="text-xs font-bold text-emerald-700">{site.inhouse.AS}</span>
                       </div>
                     </div>

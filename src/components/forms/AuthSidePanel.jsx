@@ -40,12 +40,12 @@ const AuthSidePanel = ({
 
         {/* Panel content */}
         <div className="relative z-10 max-w-md">
-          <div className="mb-6 inline-flex items-center rounded-lg bg-white p-2 shadow-sm">
+          <div className="mb-6 inline-flex h-12 w-44 items-center overflow-hidden rounded-lg bg-white px-2 shadow-sm">
             <img
-              src="/images/logo.png"
+              src="/images/logo.jpg"
               alt="sumit devtech logo"
               title="sumit devtech logo"
-              className="h-8 w-auto object-contain"
+              className="h-36 w-auto max-w-none object-contain"
             />
           </div>
 
