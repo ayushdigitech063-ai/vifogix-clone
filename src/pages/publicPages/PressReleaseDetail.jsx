@@ -30,8 +30,8 @@ const PressReleaseDetail = () => {
       setLoading(true);
       setError(null);
 
-      // 1. If valid 24-char ObjectId, query backend API
-      if (id && /^[0-9a-fA-F]{24}$/.test(id)) {
+      // 1. Query backend API by id or slug
+      if (id) {
         try {
           const res = await getPublicPressReleaseById(id);
           if (!isMounted) return;

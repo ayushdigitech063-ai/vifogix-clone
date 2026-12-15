@@ -1,10 +1,76 @@
 import React, { useState, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
-import { ExternalLink, Gauge, ShieldCheck, Sparkles, CheckCircle2, ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
+import { ExternalLink, Gauge, ShieldCheck, Sparkles, CheckCircle2, ChevronLeft, ChevronRight, Pause, Play, Heart } from "lucide-react";
 import { getPublicInhouseWebsites } from "../../services/websiteService";
+import {
+  toggleWishlist,
+  removeFromWishlist,
+  getMyWishlistedIds,
+} from "../../services/wishlistService";
+import { useAuth } from "../../hooks/useAuth";
+import { useToast } from "../../hooks/useToast";
 
 const  LightHouseWebsites = () => {
+  const { isAuthenticated, user } = useAuth();
+  const isBuyer = isAuthenticated && user?.role?.toUpperCase() === "BUYER";
+  const toast = useToast();
   const [portfolioSites, setPortfolioSites] = useState([]);
+  const [wishlistedIds, setWishlistedIds] = useState({});
+  const [togglingId, setTogglingId] = useState(null);
+
+  useEffect(() => {
+    if (!isBuyer) return;
+    let active = true;
+    getMyWishlistedIds()
+      .then((res) => {
+        if (!active) return;
+        const rawList = Array.isArray(res)
+          ? res
+          : res?.data?.websiteIds ||
+            res?.data?.ids ||
+            res?.data?.wishlist ||
+            res?.websiteIds ||
+            res?.data ||
+            [];
+        if (Array.isArray(rawList)) {
+          const map = {};
+          rawList.forEach((item) => {
+            const id =
+              typeof item === "string"
+                ? item
+                : item?._id || item?.websiteId || item?.id;
+            if (id) map[String(id)] = true;
+          });
+          setWishlistedIds(map);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [isBuyer]);
+
+  const handleToggleWishlist = async (site) => {
+    const websiteId = site.id || site._id;
+    if (!websiteId) return;
+    setTogglingId(websiteId);
+    try {
+      const isSaved = Boolean(wishlistedIds[String(websiteId)]);
+      if (isSaved) {
+        await removeFromWishlist(websiteId);
+        setWishlistedIds((prev) => ({ ...prev, [String(websiteId)]: false }));
+        toast.info("Removed from wishlist.");
+      } else {
+        await toggleWishlist(websiteId);
+        setWishlistedIds((prev) => ({ ...prev, [String(websiteId)]: true }));
+        toast.success("Added to wishlist!");
+      }
+    } catch (err) {
+      toast.error(err.message || "Failed to update wishlist.");
+    } finally {
+      setTogglingId(null);
+    }
+  };
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isPlaying, setIsPlaying] = useState(true);
   const [visibleItems, setVisibleItems] = useState(3);
@@ -49,8 +115,8 @@ const  LightHouseWebsites = () => {
               image: item.thumbnail || "",
               inhouse: {
                 DA: item.mozDA ?? item.inhouse?.DA ?? "—",
-                PA: item.ahrefsDR ?? item.inhouse?.PA ?? "—",
-                SS: item.semrushAS ?? item.inhouse?.SS ?? "—",
+                DR: item.ahrefsDR ?? item.inhouse?.DR ?? "—",
+                AS: item.semrushAS ?? item.inhouse?.AS ?? "—",
               },
             }));
           setPortfolioSites(mapped);
@@ -204,6 +270,22 @@ const  LightHouseWebsites = () => {
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent" />
 
+                    {isBuyer && (
+                      <button
+                        type="button"
+                        onClick={() => handleToggleWishlist(site)}
+                        disabled={togglingId === site.id}
+                        aria-label={wishlistedIds[String(site.id)] ? "Remove from wishlist" : "Add to wishlist"}
+                        className="absolute left-3 top-3 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-white/90 text-gray-600 shadow-sm backdrop-blur-sm transition hover:text-rose-600 disabled:opacity-50"
+                      >
+                        <Heart
+                          className={`h-4 w-4 ${
+                            wishlistedIds[String(site.id)] ? "fill-rose-600 text-rose-600" : ""
+                          }`}
+                        />
+                      </button>
+                    )}
+
                     {/* Overall Score Badge */}
                     <div className="absolute top-3 right-3 flex items-center gap-1.5 bg-emerald-600/95 backdrop-blur-md text-white font-bold px-3 py-1.5 rounded-full shadow-lg border border-emerald-400/30 text-xs">
                       <Gauge className="w-3.5 h-3.5" />
@@ -258,22 +340,29 @@ const  LightHouseWebsites = () => {
                         <span className="text-xs font-bold text-emerald-700">{site.inhouse.DA}</span>
                       </div>
                       <div className="flex flex-col items-center p-1.5 rounded-lg bg-emerald-50/70 border border-emerald-100">
-                        <span className="text-[10px] text-emerald-800 font-medium">PA</span>
-                        <span className="text-xs font-bold text-emerald-700">{site.inhouse.PA}</span>
+                        <span className="text-[10px] text-emerald-800 font-medium">DR</span>
+                        <span className="text-xs font-bold text-emerald-700">{site.inhouse.DR}</span>
                       </div>
                       <div className="flex flex-col items-center p-1.5 rounded-lg bg-emerald-50/70 border border-emerald-100">
-                        <span className="text-[10px] text-emerald-800 font-medium">SS</span>
-                        <span className="text-xs font-bold text-emerald-700">{site.inhouse.SS}</span>
+                        <span className="text-[10px] text-emerald-800 font-medium">AS</span>
+                        <span className="text-xs font-bold text-emerald-700">{site.inhouse.AS}</span>
                       </div>
                     </div>
 
                     {site.subCategory && (
-                      <div className="flex flex-wrap gap-1.5">
+                      <div className="flex flex-wrap gap-1.5 mb-3">
                         <span className="text-[11px] font-medium text-fg/70 bg-gray-100 px-2 py-0.5 rounded-md">
                           {site.subCategory}
                         </span>
                       </div>
                     )}
+
+                    <Link
+                      to={`/website/${site.slug || site.domain}`}
+                      className="flex h-9 w-full items-center justify-center rounded-xl bg-emerald-600 text-xs font-bold text-white transition hover:bg-emerald-700"
+                    >
+                      Buy Now
+                    </Link>
                   </div>
                 </div>
 

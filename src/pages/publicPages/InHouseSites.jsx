@@ -1,11 +1,78 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { ExternalLink, Gauge, ShieldCheck, Loader2 } from "lucide-react";
+import { ExternalLink, Gauge, ShieldCheck, Loader2, Heart } from "lucide-react";
 import { getPublicInhouseWebsites } from "../../services/websiteService";
+import {
+  toggleWishlist,
+  removeFromWishlist,
+  getMyWishlistedIds,
+} from "../../services/wishlistService";
+import { useAuth } from "../../hooks/useAuth";
+import { useToast } from "../../hooks/useToast";
+import BannerHeading from "../../components/sheared/BannerHeading";
 
 const InHouseSites = () => {
+  const { isAuthenticated, user } = useAuth();
+  const isBuyer = isAuthenticated && user?.role?.toUpperCase() === "BUYER";
+  const toast = useToast();
   const [sites, setSites] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [wishlistedIds, setWishlistedIds] = useState({});
+  const [togglingId, setTogglingId] = useState(null);
+
+  useEffect(() => {
+    if (!isBuyer) return;
+    let active = true;
+    getMyWishlistedIds()
+      .then((res) => {
+        if (!active) return;
+        const rawList = Array.isArray(res)
+          ? res
+          : res?.data?.websiteIds ||
+            res?.data?.ids ||
+            res?.data?.wishlist ||
+            res?.websiteIds ||
+            res?.data ||
+            [];
+        if (Array.isArray(rawList)) {
+          const map = {};
+          rawList.forEach((item) => {
+            const id =
+              typeof item === "string"
+                ? item
+                : item?._id || item?.websiteId || item?.id;
+            if (id) map[String(id)] = true;
+          });
+          setWishlistedIds(map);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [isBuyer]);
+
+  const handleToggleWishlist = async (site) => {
+    const websiteId = site.id || site._id;
+    if (!websiteId) return;
+    setTogglingId(websiteId);
+    try {
+      const isSaved = Boolean(wishlistedIds[String(websiteId)]);
+      if (isSaved) {
+        await removeFromWishlist(websiteId);
+        setWishlistedIds((prev) => ({ ...prev, [String(websiteId)]: false }));
+        toast.info("Removed from wishlist.");
+      } else {
+        await toggleWishlist(websiteId);
+        setWishlistedIds((prev) => ({ ...prev, [String(websiteId)]: true }));
+        toast.success("Added to wishlist!");
+      }
+    } catch (err) {
+      toast.error(err.message || "Failed to update wishlist.");
+    } finally {
+      setTogglingId(null);
+    }
+  };
 
   useEffect(() => {
     let active = true;
@@ -64,19 +131,41 @@ const InHouseSites = () => {
   }, []);
 
   return (
-    <main className="min-h-[70vh] bg-cream py-12 font-sans sm:py-16">
-      <div className="mx-auto max-w-7xl px-4">
-        <div className="mx-auto max-w-2xl text-center">
-          <span className="inline-block rounded-full border border-primary/20 bg-primary/10 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-primary">
+    <main className="min-h-[70vh] bg-cream font-sans">
+      {/* Hero Banner */}
+      <section className="relative flex min-h-[380px] items-center overflow-hidden border-b border-border bg-gradient-to-r from-navy-800 via-navy-900 to-navy-950 text-white sm:min-h-[420px]">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-accent-yellow/10 blur-3xl"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -bottom-32 -left-24 h-80 w-80 rounded-full bg-primary/25 blur-3xl"
+        />
+
+        <div className="relative z-10 mx-auto w-full max-w-4xl px-4 py-14 text-center md:py-20">
+          <span className="inline-block rounded-full bg-white/10 px-4 py-1 text-xs font-semibold uppercase tracking-wider text-accent-yellow">
             In-House Network
           </span>
-          <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-fg sm:text-4xl">
-            In House Sites
-          </h1>
-          <p className="mt-2 text-sm text-gray-600 sm:text-base">
-            Explore our verified in-house publications with high authority metrics and fast editorial turnaround.
-          </p>
+          <BannerHeading
+            tone="dark"
+            as="h1"
+            align="center"
+            centerOnMobile={true}
+            maxWidth="2xl"
+            className="mx-auto mt-4"
+            title={
+              <>
+                In-House <span className="text-accent-yellow">Verified Sites</span>
+              </>
+            }
+            titleClassName="text-3xl font-bold tracking-tight text-white sm:text-4xl md:text-5xl"
+            description="Explore our verified in-house publications with high authority metrics and fast editorial turnaround."
+          />
         </div>
+      </section>
+
+      <div className="mx-auto max-w-7xl px-4 py-12 sm:py-16">
 
         {loading ? (
           <div className="flex min-h-[300px] flex-col items-center justify-center gap-3">
@@ -105,6 +194,21 @@ const InHouseSites = () => {
                     <div className="flex h-full w-full items-center justify-center text-xs text-gray-400">
                       No Preview
                     </div>
+                  )}
+                  {isBuyer && (
+                    <button
+                      type="button"
+                      onClick={() => handleToggleWishlist(site)}
+                      disabled={togglingId === site.id}
+                      aria-label={wishlistedIds[String(site.id)] ? "Remove from wishlist" : "Add to wishlist"}
+                      className="absolute left-3 top-3 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-white/90 text-gray-600 shadow-sm backdrop-blur-sm transition hover:text-rose-600 disabled:opacity-50"
+                    >
+                      <Heart
+                        className={`h-4 w-4 ${
+                          wishlistedIds[String(site.id)] ? "fill-rose-600 text-rose-600" : ""
+                        }`}
+                      />
+                    </button>
                   )}
                   <div className="absolute right-3 top-3">
                     <span className="inline-flex items-center gap-1 rounded-full bg-emerald-600/90 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-xs">
@@ -150,11 +254,11 @@ const InHouseSites = () => {
                       <span className="text-xs font-bold text-emerald-700">{site.inhouse.DA}</span>
                     </div>
                     <div className="flex flex-col items-center rounded-lg border border-emerald-100 bg-emerald-50/70 p-1.5">
-                      <span className="text-[10px] font-medium text-emerald-800">PA</span>
+                      <span className="text-[10px] font-medium text-emerald-800">DR</span>
                       <span className="text-xs font-bold text-emerald-700">{site.inhouse.PA}</span>
                     </div>
                     <div className="flex flex-col items-center rounded-lg border border-emerald-100 bg-emerald-50/70 p-1.5">
-                      <span className="text-[10px] font-medium text-emerald-800">SS</span>
+                      <span className="text-[10px] font-medium text-emerald-800">AS</span>
                       <span className="text-xs font-bold text-emerald-700">{site.inhouse.SS}</span>
                     </div>
                   </div>
@@ -170,6 +274,13 @@ const InHouseSites = () => {
                       </span>
                     </div>
                   )}
+
+                  <Link
+                    to={`/website/${site.slug || site.domain}`}
+                    className="mt-4 flex h-10 w-full items-center justify-center rounded-xl bg-emerald-600 text-xs font-bold text-white transition hover:bg-emerald-700"
+                  >
+                    Buy Now
+                  </Link>
                 </div>
               </div>
             ))}

@@ -15,6 +15,7 @@ import {
   FolderOpen,
   BadgeCheck,
   Star,
+  User,
 } from "lucide-react";
 import { getPublicSellerProfile } from "../../services/websiteService";
 import { addToCart } from "../../services/cartService";
@@ -58,6 +59,7 @@ const PublicSellerProfile = () => {
   const [error, setError] = useState("");
   const [searchTerm, setSearchTerm] = useState("");
   const [addingId, setAddingId] = useState(null);
+  const [addedIds, setAddedIds] = useState({});
 
   const [activeTab, setActiveTab] = useState("websites");
   const [activeChip, setActiveChip] = useState("All");
@@ -98,6 +100,7 @@ const PublicSellerProfile = () => {
         listingId,
         sellerId: item.seller?._id ?? item.sellerId ?? seller?._id ?? null,
       });
+      setAddedIds((prev) => ({ ...prev, [id]: true }));
       window.dispatchEvent(new Event("cartUpdated"));
       toast.success(res?.message || `${item.domain || "Website"} added to cart!`);
     } catch (err) {
@@ -212,7 +215,7 @@ const PublicSellerProfile = () => {
                           className="h-full w-full object-cover"
                         />
                       ) : (
-                        <span>{getInitials(seller.name || seller.slug)}</span>
+                        <User className="h-10 w-10 text-primary" />
                       )}
                     </div>
                     <span
@@ -531,7 +534,7 @@ const PublicSellerProfile = () => {
                                 className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-primary px-3.5 py-2 text-xs font-semibold text-white transition hover:opacity-90 disabled:opacity-60 cursor-pointer"
                               >
                                 <ShoppingCart className="h-3.5 w-3.5" />
-                                <span>Add to Cart</span>
+                                <span>{addedIds[id] ? "Added" : "Add to Cart"}</span>
                               </button>
                             )}
                           </div>

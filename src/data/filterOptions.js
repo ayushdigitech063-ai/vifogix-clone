@@ -8,9 +8,9 @@ export const sortOptions = [
 
 export const budgetOptions = [
   { value: "any", label: "Any budget", min: 0, max: Infinity },
-  { value: "upto20", label: "Up to $20", min: 0, max: 20 },
-  { value: "20to50", label: "$20 - $50", min: 20, max: 50 },
-  { value: "over50", label: "$50+", min: 50, max: Infinity },
+  { value: "upto20", label: "Up to ₹500", min: 0, max: 500 },
+  { value: "20to50", label: "₹500 - ₹1000", min: 500, max: 1000 },
+  { value: "over50", label: "₹1000+", min: 1000, max: Infinity },
 ];
 
 export const drOptions = [
