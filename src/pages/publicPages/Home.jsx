@@ -21,7 +21,7 @@ const Home = () => (
   <>
     <HeroSearch variant="video" />
     <LightHouseWebsites />
-    <WebsitesTable />
+    {/* <WebsitesTable /> */}
     <PopularServices />
     <FeaturedOn />
     {/* <FeaturedPackages /> */}

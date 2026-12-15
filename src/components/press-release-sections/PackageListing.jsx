@@ -15,7 +15,8 @@ const PackageListing = ({ packages = [] }) => {
     () => (packages.length > 0 ? Math.max(...packages.map((p) => p.price || 0)) : 0),
     [packages]
   );
-  const [price, setPrice] = useState(maxPrice);
+  const [price, setPrice] = useState(null);
+  const effectivePrice = price ?? maxPrice;
   const [selected, setSelected] = useState([]);
   const [sort, setSort] = useState("recommended");
   const [perPage, setPerPage] = useState(6);
@@ -30,10 +31,10 @@ const PackageListing = ({ packages = [] }) => {
 
   const filtered = useMemo(() => {
     const list = packages.filter(
-      (p) => p.price <= price && (selected.length === 0 || p.featured.some((o) => selected.includes(o)))
+      (p) => p.price <= effectivePrice && (selected.length === 0 || p.featured.some((o) => selected.includes(o)))
     );
     return [...list].sort(SORTS[sort].fn);
-  }, [packages, price, selected, sort]);
+  }, [packages, effectivePrice, selected, sort]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / perPage));
   const current = Math.min(page, totalPages);
@@ -59,7 +60,7 @@ const PackageListing = ({ packages = [] }) => {
           {/* Sidebar */}
           <div className={`${showFilters ? "block" : "hidden"} lg:block`}>
             <PackageFilters
-              price={price}
+              price={effectivePrice}
               maxPrice={maxPrice}
               onPrice={(v) => { setPrice(v); setPage(1); }}
               outlets={outlets}

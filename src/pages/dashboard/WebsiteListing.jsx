@@ -463,11 +463,11 @@ const WebsiteListing = () => {
                                 );
                               }
                             }}
-                            className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-800 transition hover:bg-amber-100"
+                            className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-primary/30 bg-primary/5 px-3 py-1 text-[11px] font-semibold text-primary transition-colors hover:bg-primary hover:text-white"
                             title="Request Sponsored Placement"
                           >
-                            <Sparkles className="h-3.5 w-3.5" />
-                            <span>Sponsored</span>
+                            <Sparkles className="h-3 w-3" />
+                            <span>Request Sponsored</span>
                           </button>
                            {/* <Link
                             to={``}

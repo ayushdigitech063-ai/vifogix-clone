@@ -17,7 +17,7 @@ const PackageFilters = ({ price, maxPrice, onPrice, outlets, selected, onToggle,
         onChange={(e) => onPrice(Number(e.target.value))}
         className="mt-3 w-full accent-primary"
       />
-      <p className="mt-1 text-xs text-gray-500">Up to ${price}</p>
+      <p className="mt-1 text-xs text-gray-500">Up to ₹{price}</p>
     </div>
 
     <div>

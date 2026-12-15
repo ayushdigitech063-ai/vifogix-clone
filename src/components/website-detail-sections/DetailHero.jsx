@@ -16,6 +16,7 @@ const DetailHero = ({ site }) => {
   const [saving, setSaving] = useState(false);
   const [copied, setCopied] = useState(false);
   const [imgFailed, setImgFailed] = useState(false);
+  const [showFullDesc, setShowFullDesc] = useState(false);
 
   const websiteId = site._id || site.id;
 
@@ -170,9 +171,24 @@ const DetailHero = ({ site }) => {
           </div>
 
           {description && (
-            <p className="mt-2 line-clamp-2 max-w-2xl text-sm leading-relaxed text-[#1E293B]">
-              {description}
-            </p>
+            <div className="mt-2 max-w-2xl">
+              <p
+                className={`text-sm leading-relaxed text-[#1E293B] ${
+                  showFullDesc ? "" : "line-clamp-2"
+                }`}
+              >
+                {description}
+              </p>
+              {description.length > 120 && (
+                <button
+                  type="button"
+                  onClick={() => setShowFullDesc((prev) => !prev)}
+                  className="mt-1 cursor-pointer text-xs font-bold text-[#2056B5] hover:underline"
+                >
+                  {showFullDesc ? "View less" : "View more"}
+                </button>
+              )}
+            </div>
           )}
 
           {/* Category & Subcategory chips */}

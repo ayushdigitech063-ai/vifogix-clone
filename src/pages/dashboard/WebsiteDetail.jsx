@@ -291,24 +291,62 @@ const WebsiteDetail = () => {
           </div>
 
           <div className="space-y-3 text-sm">
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-2">
               <span className="text-muted flex items-center gap-1.5">
                 <Tag className="h-3.5 w-3.5" /> Category
               </span>
-              <span className="font-semibold text-fg">{website.category || "—"}</span>
+              <span className="font-semibold text-fg text-right">
+                {Array.isArray(website.categories) && website.categories.length > 0
+                  ? website.categories.map((c) => c.category).filter(Boolean).join(", ")
+                  : website.category || "—"}
+              </span>
+            </div>
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-muted flex items-center gap-1.5">
+                <MapPin className="h-3.5 w-3.5" /> Country &amp; Languages
+              </span>
+              <span className="font-semibold text-fg text-right">
+                {website.country || "—"}
+                {Array.isArray(website.otherCountries) && website.otherCountries.length > 0
+                  ? ` (+${website.otherCountries.join(", ")})`
+                  : ""}{" "}
+                (
+                {Array.isArray(website.languages) && website.languages.length > 0
+                  ? website.languages.join(", ")
+                  : website.language || "English"}
+                )
+              </span>
             </div>
             <div className="flex items-center justify-between">
-              <span className="text-muted flex items-center gap-1.5">
-                <MapPin className="h-3.5 w-3.5" /> Country &amp; Language
-              </span>
+              <span className="text-muted">Link Insertion Price</span>
               <span className="font-semibold text-fg">
-                {website.country || "—"} ({website.language || "English"})
+                {website.linkInsertionPrice != null ? `₹${website.linkInsertionPrice}` : "—"}
               </span>
             </div>
             <div className="flex items-center justify-between">
               <span className="text-muted">Domain Age</span>
               <span className="font-semibold text-fg">{website.domainAge || "—"}</span>
             </div>
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-muted">Allowed Niches</span>
+              <span className="font-semibold text-fg text-right">
+                {[
+                  website.allowAdult && "Adult",
+                  website.allowGambling && "Gambling",
+                  website.allowCasinoBetting && "Casino/Betting",
+                ]
+                  .filter(Boolean)
+                  .join(", ") || "None"}
+              </span>
+            </div>
+            {website.placementRequest && website.placementRequest.requestType !== "NONE" && (
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-muted">Placement Request</span>
+                <span className="rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-bold text-amber-800 border border-amber-200">
+                  {website.placementRequest.requestType} • {website.placementRequest.status}
+                </span>
+              </div>
+            )}
             {website.samplePostUrl && (
               <div className="flex items-center justify-between gap-4">
                 <span className="text-muted flex items-center gap-1.5 shrink-0">
@@ -324,21 +362,30 @@ const WebsiteDetail = () => {
                 </a>
               </div>
             )}
-            {Array.isArray(website.subCategories) && website.subCategories.length > 0 && (
-              <div className="pt-1">
-                <p className="text-xs text-muted mb-2">Subcategories</p>
-                <div className="flex flex-wrap gap-1.5">
-                  {website.subCategories.map((sub) => (
-                    <span
-                      key={sub}
-                      className="rounded-lg bg-cream border border-border px-2.5 py-0.5 text-xs font-medium text-fg"
-                    >
-                      {sub}
-                    </span>
-                  ))}
+            {(() => {
+              const subs =
+                Array.isArray(website.categories) && website.categories.length > 0
+                  ? website.categories.flatMap((c) => c.subCategories || [])
+                  : Array.isArray(website.subCategories)
+                  ? website.subCategories
+                  : [];
+              if (subs.length === 0) return null;
+              return (
+                <div className="pt-1">
+                  <p className="text-xs text-muted mb-2">Subcategories</p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {subs.map((sub) => (
+                      <span
+                        key={sub}
+                        className="rounded-lg bg-cream border border-border px-2.5 py-0.5 text-xs font-medium text-fg"
+                      >
+                        {sub}
+                      </span>
+                    ))}
+                  </div>
                 </div>
-              </div>
-            )}
+              );
+            })()}
           </div>
         </div>
       </div>

@@ -64,7 +64,6 @@ const OrderCard = ({ site }) => {
             {price ? (
               <p className="flex items-baseline gap-1">
                 <span className="text-3xl font-extrabold text-[#0F1B3D]">₹{price}</span>
-                <span className="text-xs font-medium text-[#475569]">/ placement</span>
               </p>
             ) : (
               <p className="text-2xl font-extrabold text-[#0F1B3D]">On request</p>
