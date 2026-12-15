@@ -37,8 +37,8 @@ const HeroSection = () => (
       className="pointer-events-none absolute -bottom-32 -left-24 h-80 w-80 rounded-full bg-primary/25 blur-3xl"
     />
 
-    <div className="relative z-10 mx-auto grid w-full max-w-7xl items-center gap-10 px-4 py-14 md:py-24 lg:grid-cols-2 lg:gap-12">
-      <div className="text-center lg:text-left">
+    <div className="relative z-10 mx-auto w-full max-w-4xl px-4 py-14 text-center md:py-24">
+      <div className="mx-auto max-w-3xl text-center">
         <p className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-medium text-white sm:px-4 sm:text-sm">
           <Star className="h-3.5 w-3.5 shrink-0 text-accent-yellow sm:h-4 sm:w-4" /> Trusted by 5,000+ brands across 150+ countries
         </p>
@@ -46,10 +46,10 @@ const HeroSection = () => (
         <BannerHeading
           tone="dark"
           as="h1"
-          align="left"
+          align="center"
           centerOnMobile={true}
           maxWidth="2xl"
-          className="mt-5"
+          className="mt-5 mx-auto"
           title={
             <>
               Professional Link Building for{" "}
@@ -60,7 +60,7 @@ const HeroSection = () => (
           description="Strategic link building tailored to your SEO goals, niche, competitors and budget—from research to reporting."
         />
 
-        <ul className="mt-6 grid gap-3 text-left sm:mt-8 sm:grid-cols-2">
+        <ul className="mx-auto mt-6 grid max-w-xl gap-3 text-left sm:mt-8 sm:grid-cols-2">
           {heroHighlights.map(({ icon: Icon, text }) => (
             <li key={text} className="flex items-center gap-3 text-sm font-medium text-white/90">
               <Icon className="h-5 w-5 shrink-0 text-accent-yellow" /> {text}
@@ -68,7 +68,7 @@ const HeroSection = () => (
           ))}
         </ul>
 
-        <div className="mt-6 flex flex-col gap-3 sm:mt-8 sm:flex-row sm:flex-wrap sm:justify-center sm:gap-4 lg:justify-start">
+        <div className="mt-6 flex flex-col items-center justify-center gap-3 sm:mt-8 sm:flex-row sm:flex-wrap sm:gap-4">
           <a
             href="#contact"
             className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-accent-yellow px-5 py-2.5 text-sm font-semibold text-navy-900 transition-colors hover:bg-accent-yellow/90 sm:w-auto"
@@ -83,12 +83,12 @@ const HeroSection = () => (
           </Link>
         </div>
 
-        <div className="mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-gray-300 sm:mt-8 sm:text-sm lg:justify-start">
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-gray-300 sm:mt-8 sm:text-sm">
           <span>400+ SEO agencies trust us</span>
         </div>
       </div>
 
-      <HeroVisual />
+      {/* <HeroVisual /> */}
     </div>
   </section>
 );

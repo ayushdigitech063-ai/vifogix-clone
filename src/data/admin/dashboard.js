@@ -9,7 +9,7 @@ export const stats = [
   },
   {
     label: "Revenue",
-    value: "$48,250",
+    value: "₹48,250",
     change: 8.2,
     trend: "up",
     note: "vs last month",

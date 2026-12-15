@@ -35,6 +35,7 @@ const WebsiteDetail = () => {
 
   const [site, setSite] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [activeTab, setActiveTab] = useState("overview");
 
   useEffect(() => {
     let active = true;
@@ -167,18 +168,38 @@ const WebsiteDetail = () => {
               listingsCount={
                 (site.topSellers?.items?.length ?? site.listings?.length) || 0
               }
+              activeTab={activeTab}
+              onTabChange={setActiveTab}
             />
-            <AboutSite site={site} detail={detail} />
-            <MetricsBreakdown site={site} />
-            <OtherSellersList
-              listings={
-                Array.isArray(site.topSellers?.items)
-                  ? site.topSellers.items
-                  : site.listings
-              }
-            />
-            <Guidelines site={site} detail={detail} />
-            <WebsiteFaq detail={detail} />
+            {(() => {
+              const sections = [
+                { id: "overview", node: <AboutSite key="overview" site={site} detail={detail} /> },
+                { id: "metrics", node: <MetricsBreakdown key="metrics" site={site} /> },
+                {
+                  id: "other-sellers",
+                  node: (
+                    <OtherSellersList
+                      key="other-sellers"
+                      listings={
+                        Array.isArray(site.topSellers?.items)
+                          ? site.topSellers.items
+                          : site.listings
+                      }
+                    />
+                  ),
+                },
+                { id: "guidelines", node: <Guidelines key="guidelines" site={site} detail={detail} /> },
+                { id: "faq", node: <WebsiteFaq key="faq" detail={detail} /> },
+              ];
+              const activeSection = sections.find((s) => s.id === activeTab);
+              const restSections = sections.filter((s) => s.id !== activeTab);
+              return (
+                <>
+                  {activeSection?.node}
+                  {restSections.map((s) => s.node)}
+                </>
+              );
+            })()}
           </div>
 
           {/* Right sticky column */}
@@ -199,9 +220,9 @@ const WebsiteDetail = () => {
       </div>
 
       {/* Related websites */}
-      <div className="border-t border-[#E3EBFA] bg-linear-to-b from-white to-[#F8FAFC]">
+      {/* <div className="border-t border-[#E3EBFA] bg-linear-to-b from-white to-[#F8FAFC]">
         <RelatedWebsites websites={related} />
-      </div>
+      </div> */}
 
       <MobileOrderBar site={site} />
     </main>

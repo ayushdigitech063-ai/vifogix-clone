@@ -433,26 +433,69 @@ const AdminWebsiteDetail = () => {
             </h3>
 
             <div className="space-y-3 text-xs">
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-2">
                 <span className="text-gray-500">Category:</span>
-                <span className="font-semibold text-fg">{website.category || "All"}</span>
+                <span className="font-semibold text-fg text-right">
+                  {Array.isArray(website.categories) && website.categories.length > 0
+                    ? website.categories.map((c) => c.category).filter(Boolean).join(", ")
+                    : website.category || "All"}
+                </span>
               </div>
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-2">
                 <span className="text-gray-500">Sub Category:</span>
-                <span className="font-semibold text-fg">{website.subCategories || "All"}</span>
+                <span className="font-semibold text-fg text-right">
+                  {Array.isArray(website.categories) && website.categories.length > 0
+                    ? website.categories.flatMap((c) => c.subCategories || []).join(", ") || "None"
+                    : Array.isArray(website.subCategories)
+                    ? website.subCategories.join(", ") || "None"
+                    : website.subCategories || "None"}
+                </span>
               </div>
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-2">
                 <span className="text-gray-500 flex items-center gap-1">
                   <MapPin className="h-3.5 w-3.5" />
                   <span>Country:</span>
                 </span>
-                <span className="font-semibold text-fg">{website.country || "—"}</span>
+                <span className="font-semibold text-fg text-right">
+                  {website.country || "—"}
+                  {Array.isArray(website.otherCountries) && website.otherCountries.length > 0
+                    ? ` (+${website.otherCountries.join(", ")})`
+                    : ""}
+                </span>
               </div>
-              <div className="flex items-center justify-between">
-                <span className="text-gray-500">Language:</span>
-                <span className="font-semibold text-fg">{website.language || "English"}</span>
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-gray-500">Languages:</span>
+                <span className="font-semibold text-fg text-right">
+                  {Array.isArray(website.languages) && website.languages.length > 0
+                    ? website.languages.join(", ")
+                    : website.language || "English"}
+                </span>
               </div>
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-gray-500">Restricted Niches:</span>
+                <span className="font-semibold text-fg text-right">
+                  {[
+                    website.allowAdult && "Adult",
+                    website.allowGambling && "Gambling",
+                    website.allowCasinoBetting && "Casino/Betting",
+                  ]
+                    .filter(Boolean)
+                    .join(", ") || "None"}
+                </span>
+              </div>
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-gray-500">Flags:</span>
+                <span className="font-semibold text-fg text-right">
+                  {[
+                    website.isInhouse && "In-House",
+                    website.showOnLandingPage && "Landing Page",
+                    website.isSponsored && `Sponsored #${website.sponsoredOrder ?? 1}`,
+                  ]
+                    .filter(Boolean)
+                    .join(" • ") || "Standard"}
+                </span>
+              </div>
+              <div className="flex items-center justify-between gap-2">
                 <span className="text-gray-500 flex items-center gap-1">
                   <Calendar className="h-3.5 w-3.5" />
                   <span>Submitted:</span>

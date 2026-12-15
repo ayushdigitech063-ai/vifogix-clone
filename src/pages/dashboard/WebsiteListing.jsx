@@ -23,8 +23,12 @@ import {
   DeleteIcon,
   LucideDelete,
   Trash2,
+  Sparkles,
 } from "lucide-react";
-import { getSellerWebsites } from "../../services/websiteService";
+import {
+  getSellerWebsites,
+  submitWebsitePlacementRequest,
+} from "../../services/websiteService";
 import { useToast } from "../../hooks/useToast";
 
 const categories = [
@@ -442,6 +446,29 @@ const WebsiteListing = () => {
                           >
                             <Edit className="h-3.5 w-3.5" />
                           </Link>
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              try {
+                                const res = await submitWebsitePlacementRequest(
+                                  site.slug || site._id || site.id,
+                                  { requestType: "SPONSORED" }
+                                );
+                                toast.success(
+                                  res?.message || "Sponsored placement request sent to admin!"
+                                );
+                              } catch (err) {
+                                toast.error(
+                                  err.message || "Failed to send sponsored request."
+                                );
+                              }
+                            }}
+                            className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-800 transition hover:bg-amber-100"
+                            title="Request Sponsored Placement"
+                          >
+                            <Sparkles className="h-3.5 w-3.5" />
+                            <span>Sponsored</span>
+                          </button>
                            {/* <Link
                             to={``}
                             className="inline-flex items-center gap-1 bg-white px-2.5 py-1 text-xs font-semibold text-gray-600 transition hover:bg-cream hover:text-fg"

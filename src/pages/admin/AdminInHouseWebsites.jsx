@@ -363,7 +363,7 @@ const AdminInHouseWebsites = () => {
                   return (
                     <tr key={site._id || slug} className="hover:bg-gray-50/70">
                       <td className="px-5 py-3.5 font-semibold text-fg">{site.domain}</td>
-                      <td className="px-5 py-3.5 font-semibold text-fg">${site.price ?? 0}</td>
+                      <td className="px-5 py-3.5 font-semibold text-fg">₹{site.price ?? 0}</td>
                       <td className="px-5 py-3.5 text-gray-600">
                         {site.ahrefsDR ?? "—"} / {site.mozDA ?? "—"} / {site.semrushAS ?? "—"}
                       </td>
@@ -567,15 +567,15 @@ const AdminInHouseWebsites = () => {
 
                 {/* Pricing & Terms */}
                 <div>
-                  <label className="block font-semibold text-fg mb-1">Price ($) *</label>
+                  <label className="block font-semibold text-fg mb-1">Price (₹) *</label>
                   <input name="price" type="number" min="5" max="20000" required value={form.price} onChange={handleChange} className="w-full rounded-lg border border-border px-3 py-2" />
                 </div>
                 <div>
-                  <label className="block font-semibold text-fg mb-1">Content Writing Price ($)</label>
+                  <label className="block font-semibold text-fg mb-1">Content Writing Price (₹)</label>
                   <input name="contentWritingPrice" type="number" min="0" value={form.contentWritingPrice} onChange={handleChange} className="w-full rounded-lg border border-border px-3 py-2" />
                 </div>
                 <div>
-                  <label className="block font-semibold text-fg mb-1">Link Insertion Price ($)</label>
+                  <label className="block font-semibold text-fg mb-1">Link Insertion Price (₹)</label>
                   <input name="linkInsertionPrice" type="number" min="0" value={form.linkInsertionPrice} onChange={handleChange} className="w-full rounded-lg border border-border px-3 py-2" />
                 </div>
                 <div>

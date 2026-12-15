@@ -503,3 +503,42 @@ export const deleteAdminInhouseWebsite = async (slug) => {
     throw toError(error, "Failed to delete in-house website.");
   }
 };
+
+/**
+ * Seller: Submit Website Placement Request (Sponsored / Top Seller)
+ * Maps to backend: router.post('/websites/:slug/placement-request', validate(sellerPlacementRequestSchema), submitWebsitePlacementRequest)
+ */
+export const submitWebsitePlacementRequest = async (slug, payload) => {
+  try {
+    const { data } = await api.post(`/v1/seller/websites/${slug}/placement-request`, payload);
+    return data;
+  } catch (error) {
+    throw toError(error, "Failed to submit placement request.");
+  }
+};
+
+/**
+ * Admin: Get Website Placement Requests
+ * Maps to backend: router.get('/websites/placement-requests', validate(adminPlacementRequestsQuerySchema), getWebsitePlacementRequestsForAdmin)
+ */
+export const getWebsitePlacementRequestsForAdmin = async (params = {}) => {
+  try {
+    const { data } = await api.get("/v1/admin/websites/placement-requests", { params });
+    return data;
+  } catch (error) {
+    throw toError(error, "Failed to fetch placement requests.");
+  }
+};
+
+/**
+ * Admin: Review Website Placement Request (Approve / Reject)
+ * Maps to backend: router.patch('/websites/placement-requests/:offerId', validate(adminReviewPlacementRequestSchema), handleReviewWebsitePlacementRequest)
+ */
+export const reviewWebsitePlacementRequest = async (offerId, payload) => {
+  try {
+    const { data } = await api.patch(`/v1/admin/websites/placement-requests/${offerId}`, payload);
+    return data;
+  } catch (error) {
+    throw toError(error, "Failed to review placement request.");
+  }
+};

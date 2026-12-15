@@ -24,7 +24,7 @@ const HeroBanner = ({ data }) => (
             <span className="block text-accent-yellow">{data.accent}</span>
           </>
         }
-        titleClassName="text-white md:text-5xl"
+        titleClassName="text-3xl font-bold tracking-tight text-white sm:text-4xl md:text-5xl"
         description={data.description}
       >
         <div className="flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:flex-wrap sm:items-center">
