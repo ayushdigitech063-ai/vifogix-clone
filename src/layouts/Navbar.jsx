@@ -150,12 +150,12 @@ const Navbar = () => {
       <header className="sticky top-0 z-50 border-b border-border bg-white backdrop-blur">
       <nav className="mx-auto flex h-20 max-w-7xl items-center justify-between px-4">
         {/* Brand Logo */}
-        <Link to="/" className="flex items-center">
+        <Link to="/" className="flex h-12 w-44 items-center overflow-hidden">
           <img
-            src="/images/logo.png"
+            src="/images/logo.jpg"
             alt="sumitdevtech"
             title="Go to homepage"
-            className="h-10 w-auto object-contain"
+            className="h-36 w-auto max-w-none object-contain"
           />
         </Link>
 
@@ -364,11 +364,11 @@ const Navbar = () => {
           }`}
         >
           <div className="flex items-center justify-between border-b border-border px-4 py-4">
-            <Link to="/" onClick={() => setOpen(false)} className="flex items-center">
+            <Link to="/" onClick={() => setOpen(false)} className="flex h-12 w-44 items-center overflow-hidden">
               <img
-                src="/images/logo.png"
+                src="/images/logo.jpg"
                 alt="sumitdevtech"
-                className="h-9 w-auto object-contain"
+                className="h-36 w-auto max-w-none object-contain"
               />
             </Link>
             <button

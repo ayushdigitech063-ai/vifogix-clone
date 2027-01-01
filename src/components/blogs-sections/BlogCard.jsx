@@ -40,7 +40,7 @@ const BlogCard = ({ post }) => {
           aria-hidden="true"
           className="hidden h-full w-full flex-col items-center justify-center bg-gray-100 p-4 text-center"
         >
-          <span className="text-2xl font-bold text-primary/40">VEFOGIX</span>
+          <span className="text-2xl font-bold text-primary/40">Sumit DigiTech</span>
         </div>
 
         {/* Category Pill over image */}

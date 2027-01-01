@@ -175,7 +175,7 @@ const WebsiteCard = ({ site, isWishlisted = false, onWishlistToggle }) => {
         <div className="grid grid-cols-3 gap-2">
           <Metric label="DR" value={dr} />
           <Metric label="DA" value={da} />
-          <Metric label="AS" value={as} />
+          <Metric label="SS" value={as} />
         </div>  
 {/* ksajrfd */}
         <ul className="space-y-2 text-sm text-muted">

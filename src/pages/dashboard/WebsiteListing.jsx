@@ -302,7 +302,7 @@ const WebsiteListing = () => {
               <thead>
                 <tr className="border-b border-border bg-cream/40 text-[11px] font-bold uppercase tracking-wider text-muted">
                   <th className="py-3.5 px-4 sm:px-6">Domain & Info</th>
-                  <th className="py-3.5 px-4">Metrics (DA/DR/AS)</th>
+                  <th className="py-3.5 px-4">Metrics (DA/DR/SS)</th>
                   <th className="py-3.5 px-4">Monthly Traffic</th>
                   <th className="py-3.5 px-4">Pricing</th>
                   <th className="py-3.5 px-4">Turnaround</th>
@@ -381,7 +381,7 @@ const WebsiteListing = () => {
                             className="rounded bg-accent-yellow/20 px-1.5 py-0.5 text-fg font-semibold"
                             title="Semrush Authority Score"
                           >
-                            AS {site.semrushAS !== null && site.semrushAS !== undefined ? site.semrushAS : "—"}
+                            SS {site.semrushAS !== null && site.semrushAS !== undefined ? site.semrushAS : "—"}
                           </span>
                         </div>
                       </td>

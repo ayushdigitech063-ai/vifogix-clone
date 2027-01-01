@@ -16,13 +16,13 @@ const MetricsBreakdown = ({ site }) => {
       icon: Link2,
     },
     { label: "Domain Age", value: site.domainAge || "—", icon: CalendarDays },
-    { label: "Total Deals", value: site.totalDeals ?? 0, icon: Handshake },
+    { label: "Order Delivered", value: site.totalDeals ?? 0, icon: Handshake },
   ];
 
   const scoreBars = [
     { label: "Domain Rating", short: "DR", score: dr, color: "#7C3AED", bg: "bg-violet-100", text: "text-violet-700" },
     { label: "Domain Authority", short: "DA", score: da, color: "#06B6D4", bg: "bg-cyan-100", text: "text-cyan-700" },
-    { label: "Authority Score", short: "AS", score: asScore, color: "#F59E0B", bg: "bg-amber-100", text: "text-amber-700" },
+    { label: "Spam Score", short: "SS", score: asScore, color: "#F59E0B", bg: "bg-amber-100", text: "text-amber-700" },
   ];
 
   return (

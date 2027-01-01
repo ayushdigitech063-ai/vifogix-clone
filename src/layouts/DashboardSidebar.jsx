@@ -52,12 +52,12 @@ const DashboardSidebar = ({ isOpen, onClose }) => {
             className="flex items-center gap-3 focus-visible:outline-2 focus-visible:outline-accent-yellow rounded-md"
             title="Go to homepage"
           >
-            <div className="flex items-center rounded-lg bg-white p-1.5 shadow-xs">
+            <div className="flex h-10 w-36 items-center overflow-hidden rounded-lg bg-white px-2 shadow-xs">
               <img
-                src="/images/logo.png"
+                src="/images/logo.jpg"
                 alt="Sumit DevTech Logo"
                 title="Sumit DevTech Logo"
-                className="h-6 w-auto object-contain"
+                className="h-28 w-auto max-w-none object-contain"
               />
             </div>
           </Link>

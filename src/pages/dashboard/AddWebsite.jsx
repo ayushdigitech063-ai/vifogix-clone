@@ -1622,13 +1622,13 @@ const AddWebsite = () => {
               )}
             </div>
 
-            {/* Semrush AS */}
+            {/* Spam Score */}
             <div>
               <label
                 htmlFor="semrushAS"
                 className="block text-xs font-semibold text-fg mb-1.5"
               >
-                Semrush AS (0-100)
+                Spam Score (0-100)
               </label>
               <input
                 id="semrushAS"

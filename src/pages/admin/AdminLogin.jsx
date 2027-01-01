@@ -81,16 +81,13 @@ const AdminLogin = () => {
         {/* Brand strip */}
         <div className="mb-6 flex flex-col items-center justify-center text-center">
           <div className="inline-flex items-center gap-2.5 rounded-xl bg-navy-900 p-2 shadow-md">
-            <div className="flex items-center rounded-lg bg-white p-1.5 shadow-xs">
+            <div className="flex h-12 w-44 items-center overflow-hidden rounded-lg bg-white px-2 shadow-xs">
               <img
-                src="/images/logo.png"
+                src="/images/logo.jpg"
                 alt="Sumit DevTech"
-                className="h-6 w-auto object-contain"
+                className="h-36 w-auto max-w-none object-contain"
               />
             </div>
-            <span className="mr-1 rounded bg-accent-yellow/20 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-accent-yellow">
-              Admin
-            </span>
           </div>
         </div>
 

@@ -209,7 +209,7 @@ const WebsiteDetail = () => {
             </p>
           </div>
           <div className="rounded-xl bg-cream/50 border border-border p-3.5">
-            <p className="text-[11px] font-semibold text-muted uppercase">Semrush AS</p>
+            <p className="text-[11px] font-semibold text-muted uppercase">Spam Score</p>
             <p className="text-xl font-extrabold text-fg mt-1">
               {website.semrushAS ?? "—"}
             </p>
@@ -277,7 +277,7 @@ const WebsiteDetail = () => {
               </span>
             </div>
             <div className="flex items-center justify-between">
-              <span className="text-muted">Total Deals</span>
+              <span className="text-muted">Order Delivered</span>
               <span className="font-semibold text-fg">{website.totalDeals ?? 0}</span>
             </div>
           </div>

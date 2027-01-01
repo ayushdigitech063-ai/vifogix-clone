@@ -36,7 +36,7 @@ const initialFooterState = {
     title: "Newsletter",
     subtitle: "Get the latest updates, SEO tips, and exclusive offers.",
   },
-  copyrightText: "© 2026 All Rights Reserved by Vefogix Clone.",
+  copyrightText: "© 2026 All Rights Reserved by Sumit DigiTech.",
 };
 
 const AdminSettings = () => {
@@ -276,7 +276,7 @@ const AdminSettings = () => {
                 required
                 value={formData.copyrightText}
                 onChange={(e) => handleChange(null, "copyrightText", e.target.value)}
-                placeholder="© 2026 All Rights Reserved by Vefogix Clone."
+                placeholder="© 2026 All Rights Reserved by Sumit DigiTech."
                 className={`mt-1.5 w-full rounded-xl border px-3 py-2 text-xs text-fg focus:border-primary focus:outline-hidden ${
                   formErrors["copyrightText"] ? "border-red-500" : "border-border"
                 }`}

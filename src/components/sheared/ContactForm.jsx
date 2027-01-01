@@ -180,7 +180,7 @@ const ContactForm = () => {
             })}
           </div>
 
-          <ul className="mt-8 flex flex-wrap gap-3">
+          {/* <ul className="mt-8 flex flex-wrap gap-3">
             {socials.map((s) => (
               <li key={s.label}>
                 <a
@@ -194,7 +194,7 @@ const ContactForm = () => {
                 </a>
               </li>
             ))}
-          </ul>
+          </ul> */}
         </div>
 
         {/* Right: form */}

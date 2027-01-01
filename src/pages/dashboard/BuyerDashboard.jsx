@@ -162,9 +162,9 @@ const BuyerDashboard = () => {
             </div>
           </div>
           <div className="mt-4">
-            <div className="text-2xl font-black text-fg">{formatCurrency(buyerStats.walletBalance)}</div>
+            <div className="text-2xl font-black text-fg">₹700</div>
             <p className="mt-1 text-xs text-muted">
-              + {formatCurrency(buyerStats.escrowBalance)} in escrow holds
+              + ₹500 in escrow holds
             </p>
           </div>
         </div>
@@ -206,7 +206,7 @@ const BuyerDashboard = () => {
             </div>
           </div>
           <div className="mt-4">
-            <div className="text-2xl font-black text-fg">{formatCurrency(buyerStats.totalSpent)}</div>
+            <div className="text-2xl font-black text-fg">₹700</div>
             <p className="mt-1 text-xs text-muted">Across 2 active campaigns</p>
           </div>
         </div>
@@ -312,7 +312,7 @@ const BuyerDashboard = () => {
                     <span className="text-[10px] font-bold uppercase tracking-wider text-primary">
                       {site.category}
                     </span>
-                    <span className="font-bold text-sm text-fg">${site.price}</span>
+                    <span className="font-bold text-sm text-fg">₹{site.price}</span>
                   </div>
                   <h4 className="mt-2 text-sm font-bold text-fg truncate">{site.domain}</h4>
                   <div className="mt-3 flex items-center gap-2 text-[11px] text-muted font-mono">
@@ -396,14 +396,14 @@ const BuyerDashboard = () => {
             <div className="mt-3">
               <p className="text-xs text-muted">Total Available Liquidity</p>
               <p className="text-2xl font-black text-fg mt-0.5">
-                {formatCurrency(buyerStats.walletBalance)}
+              ₹700
               </p>
             </div>
 
             <div className="mt-4 rounded-xl border border-border/80 bg-surface p-3 text-xs text-muted">
               <div className="flex justify-between py-0.5">
                 <span>Pending Escrow:</span>
-                <span className="font-semibold text-fg">{formatCurrency(buyerStats.escrowBalance)}</span>
+                <span className="font-semibold text-fg">₹500</span>
               </div>
               <div className="flex justify-between py-0.5 border-t border-border mt-1 pt-1">
                 <span>Free Processing:</span>

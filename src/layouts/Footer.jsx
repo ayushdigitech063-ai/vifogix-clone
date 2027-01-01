@@ -110,12 +110,12 @@ const Footer = () => {
       <div className="mx-auto grid max-w-7xl grid-cols-2 gap-8 px-4 py-10 sm:gap-10 sm:py-14 lg:grid-cols-6">
         {/* Brand + contact */}
         <div className="col-span-2 lg:col-span-2">
-          <Link to="/" className="inline-flex items-center rounded-lg bg-white p-2">
+          <Link to="/" className="inline-flex h-14 w-48 items-center overflow-hidden rounded-lg bg-white px-2">
             <img
-              src="/images/logo.png"
+              src="/images/logo.jpg"
               alt="sumit devtech"
               title="Go to homepage"
-              className="h-8 w-auto object-contain"
+              className="h-40 w-auto max-w-none object-contain"
             />
           </Link>
           <p className="mt-4 text-sm leading-relaxed text-white/70">

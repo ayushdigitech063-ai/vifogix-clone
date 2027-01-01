@@ -100,16 +100,13 @@ const PackageManagerLogin = () => {
         {/* Brand strip */}
         <div className="mb-6 flex flex-col items-center justify-center text-center">
           <div className="inline-flex items-center gap-2.5 rounded-xl bg-navy-900 p-2 shadow-md">
-            <div className="flex items-center rounded-lg bg-white p-1.5 shadow-xs">
+            <div className="flex h-10 w-36 items-center overflow-hidden rounded-lg bg-white px-2 shadow-xs">
               <img
-                src="/images/logo.png"
+                src="/images/logo.jpg"
                 alt="Sumit DevTech"
-                className="h-6 w-auto object-contain"
+                className="h-28 w-auto max-w-none object-contain"
               />
             </div>
-            <span className="mr-1 rounded bg-accent-yellow/20 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-accent-yellow">
-              Package Manager
-            </span>
           </div>
         </div>
 
@@ -154,7 +151,7 @@ const PackageManagerLogin = () => {
                   autoComplete="email"
                   value={form.email}
                   onChange={handleChange("email")}
-                  placeholder="package.manager@vefogix.com"
+                  placeholder="abc@example.com"
                   className={`h-11 w-full rounded-xl border bg-white pl-10 pr-3 text-sm text-fg outline-none transition-colors placeholder:text-gray-400 focus-visible:ring-2 focus-visible:ring-primary ${
                     errors.email ? "border-accent-red" : "border-border hover:border-gray-400 focus:border-primary"
                   }`}

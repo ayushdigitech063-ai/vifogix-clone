@@ -338,7 +338,7 @@ const AdminInHouseWebsites = () => {
               <tr>
                 <th className="px-5 py-3.5">Domain</th>
                 <th className="px-5 py-3.5">Price</th>
-                <th className="px-5 py-3.5">Metrics (DR/DA/AS)</th>
+                <th className="px-5 py-3.5">Metrics (DR/DA/SS)</th>
                 <th className="px-5 py-3.5">Landing</th>
                 <th className="px-5 py-3.5 text-right">Actions</th>
               </tr>
@@ -604,7 +604,7 @@ const AdminInHouseWebsites = () => {
                   <input name="ahrefsDR" type="number" min="0" max="100" value={form.ahrefsDR} onChange={handleChange} className="w-full rounded-lg border border-border px-3 py-2" />
                 </div>
                 <div>
-                  <label className="block font-semibold text-fg mb-1">Semrush AS</label>
+                  <label className="block font-semibold text-fg mb-1">Spam Score</label>
                   <input name="semrushAS" type="number" min="0" max="100" value={form.semrushAS} onChange={handleChange} className="w-full rounded-lg border border-border px-3 py-2" />
                 </div>
                 <div>
