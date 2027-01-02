@@ -1,4 +1,5 @@
 import { Check } from "lucide-react";
+import { Link } from "react-router-dom";
 
 const CheckIcon = () => (
   <Check className="h-5 w-5 shrink-0 text-accent-yellow" aria-hidden="true" />
@@ -40,14 +41,14 @@ const AuthSidePanel = ({
 
         {/* Panel content */}
         <div className="relative z-10 max-w-md">
-          <div className="mb-6 inline-flex h-12 w-44 items-center overflow-hidden rounded-lg bg-white px-2 shadow-sm">
+          <Link to="/" title="Go to homepage" className="mb-6 inline-flex items-center rounded-xl bg-white px-5 py-2.5 shadow-sm">
             <img
-              src="/images/logo.jpg"
+              src="/images/logo.png"
               alt="sumit devtech logo"
               title="sumit devtech logo"
-              className="h-36 w-auto max-w-none object-contain"
+              className="h-20 sm:h-24 w-auto object-contain brightness-105 contrast-125 saturate-125"
             />
-          </div>
+          </Link>
 
           <h2 className="text-4xl font-extrabold leading-tight tracking-tight">
             {headline}
