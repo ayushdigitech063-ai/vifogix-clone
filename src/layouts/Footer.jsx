@@ -3,6 +3,37 @@ import { useState, useEffect } from "react";
 import { useToast } from "../hooks/useToast";
 import { Link } from "react-router-dom";
 import { Mail, Phone, MapPin } from "lucide-react";
+import "./FooterSocial.css";
+
+const SOCIAL_ICONS = {
+  facebook: (
+    <svg viewBox="0 0 24 24" fill="currentColor" className="footer-social-icon" aria-hidden="true">
+      <path d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.928 2 10 3.657 10 6.7v2.8H7v4h3V22h4v-8.5z" />
+    </svg>
+  ),
+  twitter: (
+    <svg viewBox="0 0 24 24" fill="currentColor" className="footer-social-icon" aria-hidden="true">
+      <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+    </svg>
+  ),
+  linkedin: (
+    <svg viewBox="0 0 24 24" fill="currentColor" className="footer-social-icon" aria-hidden="true">
+      <path d="M6.94 5a2 2 0 1 1-4-.002 2 2 0 0 1 4 .002zM7 8.48H3V21h4V8.48zm6.32 0H9.34V21h3.94v-6.57c0-3.66 4.77-4 4.77 0V21H22v-7.93c0-6.17-7.06-5.94-8.72-2.91l.04-1.68z" />
+    </svg>
+  ),
+  instagram: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="footer-social-icon" aria-hidden="true">
+      <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+      <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+      <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+    </svg>
+  ),
+  youtube: (
+    <svg viewBox="0 0 24 24" fill="currentColor" className="footer-social-icon" aria-hidden="true">
+      <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
+    </svg>
+  ),
+};
 import {
   footerColumns,
   legalLinks,
@@ -110,12 +141,12 @@ const Footer = () => {
       <div className="mx-auto grid max-w-7xl grid-cols-2 gap-8 px-4 py-10 sm:gap-10 sm:py-14 lg:grid-cols-6">
         {/* Brand + contact */}
         <div className="col-span-2 lg:col-span-2">
-          <Link to="/" className="inline-flex h-14 w-48 items-center overflow-hidden rounded-lg bg-white px-2">
+          <Link to="/" className="inline-flex items-center justify-center rounded-xl bg-white px-6 py-3 shadow-sm">
             <img
-              src="/images/logo.jpg"
+              src="/images/logo.png"
               alt="sumit devtech"
               title="Go to homepage"
-              className="h-40 w-auto max-w-none object-contain"
+              className="h-20 sm:h-22 w-auto object-contain brightness-105 contrast-125 saturate-125"
             />
           </Link>
           <p className="mt-4 text-sm leading-relaxed text-white/70">
@@ -191,34 +222,51 @@ const Footer = () => {
 
       {/* Bottom bar */}
       <div className="border-t border-white/10">
-        <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-6 text-sm text-white/70 md:flex-row md:items-center md:justify-between">
-          <p>{copyrightText}</p>
-
-          <ul className="flex flex-wrap gap-x-5 gap-y-2">
-            {activeLegalLinks.map((link) => (
-              <li key={link.to}>
-                <Link to={link.to} className="hover:text-white">
-                  {link.label}
-                </Link>
-              </li>
-            ))}
+        <div className="mx-auto flex max-w-7xl flex-col items-center gap-5 px-4 py-6 text-sm text-white/70">
+          <ul className="footer-social-list" aria-label="Social media links">
+            {activeSocialLinks.map((s) => {
+              const key = s.label?.toLowerCase() || "";
+              const icon = key.includes("facebook")
+                ? SOCIAL_ICONS.facebook
+                : key.includes("twitter") || key === "x"
+                  ? SOCIAL_ICONS.twitter
+                  : key.includes("linkedin")
+                    ? SOCIAL_ICONS.linkedin
+                    : key.includes("instagram")
+                      ? SOCIAL_ICONS.instagram
+                      : key.includes("youtube")
+                        ? SOCIAL_ICONS.youtube
+                        : SOCIAL_ICONS.facebook;
+              return (
+                <li key={s.label}>
+                  <a
+                    href={s.href}
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label={s.label}
+                    title={s.label}
+                    className="footer-social-link"
+                  >
+                    {icon}
+                  </a>
+                </li>
+              );
+            })}
           </ul>
 
-          <ul className="flex flex-wrap gap-4">
-            {activeSocialLinks.map((s) => (
-              <li key={s.label}>
-                <a
-                  href={s.href}
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label={s.label}
-                  className="hover:text-white"
-                >
-                  {s.label}
-                </a>
-              </li>
-            ))}
-          </ul>
+          <div className="flex w-full flex-col items-center justify-between gap-4 border-t border-white/10 pt-5 md:flex-row">
+            <p className="text-center md:text-left">{copyrightText}</p>
+
+            <ul className="flex flex-wrap justify-center gap-x-5 gap-y-2">
+              {activeLegalLinks.map((link) => (
+                <li key={link.to}>
+                  <Link to={link.to} className="hover:text-white">
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
       </div>
     </footer>

@@ -1,6 +1,6 @@
 // src/pages/admin/PackageManagerLogin.jsx
 import { useState } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import { AlertCircle, Eye, EyeOff, Lock, Mail, Loader2 } from "lucide-react";
 import { loginSchema } from "../../schemas/auth.schema";
 import { packageManagerLogin } from "../../services/packageManagerService";
@@ -100,13 +100,13 @@ const PackageManagerLogin = () => {
         {/* Brand strip */}
         <div className="mb-6 flex flex-col items-center justify-center text-center">
           <div className="inline-flex items-center gap-2.5 rounded-xl bg-navy-900 p-2 shadow-md">
-            <div className="flex h-10 w-36 items-center overflow-hidden rounded-lg bg-white px-2 shadow-xs">
+            <Link to="/" title="Go to homepage" className="flex items-center rounded-xl bg-white px-5 py-2.5 shadow-xs">
               <img
-                src="/images/logo.jpg"
+                src="/images/logo.png"
                 alt="Sumit DevTech"
-                className="h-28 w-auto max-w-none object-contain"
+                className="h-20 sm:h-24 w-auto object-contain brightness-105 contrast-125 saturate-125"
               />
-            </div>
+            </Link>
           </div>
         </div>
 

@@ -46,18 +46,18 @@ const DashboardSidebar = ({ isOpen, onClose }) => {
         }`}
       >
         {/* Top brand header */}
-        <div className="flex h-16 items-center justify-between px-6 border-b border-white/10">
+        <div className="flex h-20 items-center justify-between px-5 border-b border-white/10">
           <Link
             to="/"
-            className="flex items-center gap-3 focus-visible:outline-2 focus-visible:outline-accent-yellow rounded-md"
+            className="flex items-center focus-visible:outline-2 focus-visible:outline-accent-yellow rounded-md"
             title="Go to homepage"
           >
-            <div className="flex h-10 w-36 items-center overflow-hidden rounded-lg bg-white px-2 shadow-xs">
+            <div className="flex items-center rounded-xl bg-white px-3 py-1.5 shadow-xs">
               <img
-                src="/images/logo.jpg"
+                src="/images/logo.png"
                 alt="Sumit DevTech Logo"
                 title="Sumit DevTech Logo"
-                className="h-28 w-auto max-w-none object-contain"
+                className="h-12 w-auto object-contain brightness-105 contrast-125 saturate-125"
               />
             </div>
           </Link>

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Navigate, useLocation, useNavigate } from "react-router-dom";
+import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { AlertCircle, Mail, Lock, Eye, EyeOff, Loader2 } from "lucide-react";
 import { useToast } from "../../hooks/useToast";
 import {useAuth} from "../../hooks/useAuth";
@@ -81,13 +81,13 @@ const AdminLogin = () => {
         {/* Brand strip */}
         <div className="mb-6 flex flex-col items-center justify-center text-center">
           <div className="inline-flex items-center gap-2.5 rounded-xl bg-navy-900 p-2 shadow-md">
-            <div className="flex h-12 w-44 items-center overflow-hidden rounded-lg bg-white px-2 shadow-xs">
+            <Link to="/" title="Go to homepage" className="flex items-center rounded-xl bg-white px-5 py-2.5 shadow-xs">
               <img
-                src="/images/logo.jpg"
+                src="/images/logo.png"
                 alt="Sumit DevTech"
-                className="h-36 w-auto max-w-none object-contain"
+                className="h-20 sm:h-24 w-auto object-contain brightness-105 contrast-125 saturate-125"
               />
-            </div>
+            </Link>
           </div>
         </div>
 

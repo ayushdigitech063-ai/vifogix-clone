@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { NavLink, useLocation } from "react-router-dom";
+import { Link, NavLink, useLocation } from "react-router-dom";
 import {
   LayoutDashboard,
   BookOpen,
@@ -102,17 +102,17 @@ const Sidebar = ({ isOpen, onClose }) => {
   const navContent = (
     <div className="flex h-full flex-col bg-navy-900 text-white">
       {/* Brand */}
-      <div className="flex h-16 shrink-0 items-center justify-between border-b border-white/10 px-6">
-        <div className="flex items-center gap-2.5">
-          <div className="flex h-10 w-36 items-center overflow-hidden rounded-lg bg-white px-2 shadow-xs">
+      <div className="flex h-20 shrink-0 items-center justify-between border-b border-white/10 px-5">
+        <Link to="/" title="Go to homepage" className="flex items-center">
+          <div className="flex items-center rounded-xl bg-white px-3 py-1.5 shadow-xs">
             <img
-              src="/images/logo.jpg"
+              src="/images/logo.png"
               alt="Sumit DevTech"
               title="Sumit DevTech"
-              className="h-28 w-auto max-w-none object-contain"
+              className="h-12 w-auto object-contain brightness-105 contrast-125 saturate-125"
             />
           </div>
-        </div>
+        </Link>
         {/* Close button on mobile */}
         <button
           type="button"
